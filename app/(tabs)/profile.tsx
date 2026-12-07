@@ -1,0 +1,284 @@
+import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { router } from "expo-router";
+import React, { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { api } from "../../src/api/client";
+import { useAuth } from "../../src/auth/AuthContext";
+import { Button, ErrorText, Input, Screen } from "../../src/components/ui";
+import { colors, radius, spacing } from "../../src/theme/colors";
+import { go } from "../../src/utils/nav";
+import { formatRuPhoneMask, normalizeRuPhoneDigits, phoneDigitsToApi } from "../../src/utils/phone";
+
+type HubSection = "menu" | "data" | "security";
+
+function NavRow({
+  icon,
+  title,
+  subtitle,
+  onPress,
+}: {
+  icon: React.ComponentProps<typeof FontAwesome>["name"];
+  title: string;
+  subtitle?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable style={styles.navRow} onPress={onPress}>
+      <View style={styles.navIcon}>
+        <FontAwesome name={icon} size={16} color={colors.accent} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.navTitle}>{title}</Text>
+        {subtitle ? <Text style={styles.navSub}>{subtitle}</Text> : null}
+      </View>
+      <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+    </Pressable>
+  );
+}
+
+export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
+  const auth = useAuth();
+  const [section, setSection] = useState<HubSection>("menu");
+  const [fullName, setFullName] = useState(auth.me?.full_name ?? "");
+  const [phoneDigits, setPhoneDigits] = useState(normalizeRuPhoneDigits(auth.me?.phone ?? "7"));
+  const [oldPass, setOldPass] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState("");
+
+  React.useEffect(() => {
+    setFullName(auth.me?.full_name ?? "");
+    setPhoneDigits(normalizeRuPhoneDigits(auth.me?.phone ?? "7"));
+  }, [auth.me]);
+
+  if (!auth.isAuthenticated) {
+    return (
+      <Screen style={styles.center}>
+        <Text style={styles.guestTitle}>Добро пожаловать</Text>
+        <Text style={styles.guestSub}>Войдите, чтобы заявки, чаты и избранное были под рукой</Text>
+        <Button title="Войти" onPress={() => router.push("/(tabs)/login")} />
+        <Button title="Регистрация" variant="secondary" onPress={() => router.push("/auth/register")} />
+        <Button title="О компании" variant="secondary" onPress={() => go("/about")} />
+        <Button title="Контакты" variant="secondary" onPress={() => go("/contacts")} />
+        <Button title="FAQ" variant="secondary" onPress={() => router.push("/faq")} />
+        <Button title="Калькулятор" variant="secondary" onPress={() => router.push("/customs-calculator")} />
+        <Button title="Политика ПДн" variant="secondary" onPress={() => go("/privacy")} />
+        <Button title="Соглашение" variant="secondary" onPress={() => go("/terms")} />
+      </Screen>
+    );
+  }
+
+  if (auth.locked) {
+    return (
+      <Screen style={styles.center}>
+        <Text style={styles.guestTitle}>Разблокируйте профиль</Text>
+        <Button title="Face ID / Touch ID" onPress={() => auth.unlock()} />
+      </Screen>
+    );
+  }
+
+  const saveProfile = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.updateProfile({
+        full_name: fullName.trim(),
+        phone: phoneDigitsToApi(phoneDigits),
+      });
+      await auth.refreshMe();
+      setSaved("Профиль сохранён");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changePassword = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await api.changePassword(oldPass, newPass);
+      setOldPass("");
+      setNewPass("");
+      setSaved("Пароль изменён");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const isDealer = auth.me?.role === "dealer";
+  const displayName = auth.me?.full_name || auth.me?.display_name || "Профиль";
+
+  return (
+    <ScrollView
+      style={styles.scroll}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: 32 }]}
+    >
+      <View style={styles.hero}>
+        <View style={styles.avatar}>
+          <Text style={styles.avatarLetter}>{(displayName[0] || "A").toUpperCase()}</Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.heroName}>{displayName}</Text>
+          <Text style={styles.heroEmail}>{auth.me?.email}</Text>
+        </View>
+      </View>
+
+      {section !== "menu" ? (
+        <Pressable style={styles.backRow} onPress={() => setSection("menu")}>
+          <FontAwesome name="chevron-left" size={14} color={colors.accent} />
+          <Text style={styles.backText}>В меню профиля</Text>
+        </Pressable>
+      ) : null}
+
+      {section === "menu" ? (
+        <View style={styles.navCard}>
+          <NavRow icon="file-text-o" title="Мои заявки" subtitle="Статусы и офферы" onPress={() => router.push("/my-requests")} />
+          {isDealer ? (
+            <NavRow icon="briefcase" title="Заявки дилера" onPress={() => router.push("/dealer-requests")} />
+          ) : null}
+          <NavRow icon="book" title="Блог" subtitle="Читать и писать" onPress={() => router.push("/(tabs)/blog")} />
+          <NavRow
+            icon="pencil"
+            title="Мои публикации"
+            subtitle="Черновики и модерация"
+            onPress={() => go("/blog/posts")}
+          />
+          <NavRow icon="user" title="Мои данные" subtitle="Имя и телефон" onPress={() => setSection("data")} />
+          <NavRow icon="lock" title="Безопасность" subtitle="Пароль и биометрия" onPress={() => setSection("security")} />
+          <NavRow icon="calculator" title="Калькулятор" onPress={() => router.push("/customs-calculator")} />
+          <NavRow icon="question-circle" title="FAQ" onPress={() => router.push("/faq")} />
+          <NavRow icon="truck" title="Доставка из Китая" onPress={() => router.push("/delivery/china")} />
+          <NavRow icon="info-circle" title="О компании" subtitle="Как мы работаем" onPress={() => go("/about")} />
+          <NavRow icon="phone" title="Контакты" subtitle="Телефон, Telegram, MAX" onPress={() => go("/contacts")} />
+          <NavRow
+            icon="shield"
+            title="Политика ПДн"
+            subtitle="Обработка персональных данных"
+            onPress={() => go("/privacy")}
+          />
+          <NavRow
+            icon="file-text"
+            title="Пользовательское соглашение"
+            onPress={() => go("/terms")}
+          />
+        </View>
+      ) : null}
+
+      {section === "data" ? (
+        <View style={styles.panel}>
+          <Text style={styles.panelTitle}>Мои данные</Text>
+          <Input value={fullName} onChangeText={setFullName} placeholder="Имя" />
+          <Input
+            value={formatRuPhoneMask(phoneDigits)}
+            onChangeText={(v) => setPhoneDigits(normalizeRuPhoneDigits(v))}
+            placeholder="Телефон"
+            keyboardType="phone-pad"
+          />
+          <Button title="Сохранить" onPress={saveProfile} loading={busy} />
+        </View>
+      ) : null}
+
+      {section === "security" ? (
+        <View style={styles.panel}>
+          <Text style={styles.panelTitle}>Безопасность</Text>
+          <Input value={oldPass} onChangeText={setOldPass} placeholder="Текущий пароль" secureTextEntry />
+          <Input value={newPass} onChangeText={setNewPass} placeholder="Новый пароль" secureTextEntry />
+          <Button title="Изменить пароль" onPress={changePassword} variant="secondary" loading={busy} />
+          {auth.biometricAvailable ? (
+            <View style={styles.switchRow}>
+              <Text style={styles.switchLabel}>Биометрия для профиля и чатов</Text>
+              <Switch
+                value={auth.biometricEnabled}
+                onValueChange={(v) => auth.enableBiometric(v)}
+                trackColor={{ true: colors.accent }}
+              />
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
+      <Button title="Выйти" variant="danger" onPress={() => auth.logout()} />
+      <ErrorText>{error}</ErrorText>
+      {saved ? <Text style={styles.saved}>{saved}</Text> : null}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
+  guestTitle: { fontSize: 24, fontWeight: "800", color: colors.text, textAlign: "center" },
+  guestSub: { fontSize: 14, color: colors.muted, textAlign: "center", marginBottom: 8, lineHeight: 20 },
+  scroll: { flex: 1, backgroundColor: colors.bg },
+  content: { paddingHorizontal: spacing.lg, gap: spacing.md },
+  hero: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    backgroundColor: colors.ink,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+  },
+  avatar: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "#38bdf8",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  avatarLetter: { color: colors.ink, fontSize: 22, fontWeight: "800" },
+  heroName: { color: colors.textOnDark, fontSize: 18, fontWeight: "800" },
+  heroEmail: { color: colors.mutedOnDark, fontSize: 13, marginTop: 2 },
+  backRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  backText: { color: colors.accent, fontWeight: "700", fontSize: 14 },
+  navCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    overflow: "hidden",
+  },
+  navRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.border,
+  },
+  navIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: colors.accentSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  navTitle: { fontSize: 15, fontWeight: "700", color: colors.text },
+  navSub: { fontSize: 12, color: colors.muted, marginTop: 2 },
+  panel: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.card,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    gap: 4,
+  },
+  panelTitle: { fontSize: 17, fontWeight: "800", color: colors.text, marginBottom: spacing.sm },
+  switchRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: spacing.md,
+  },
+  switchLabel: { flex: 1, fontSize: 15, color: colors.text, marginRight: 12 },
+  saved: { color: colors.success, textAlign: "center", fontWeight: "600" },
+});
