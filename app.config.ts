@@ -67,7 +67,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     [
       "expo-notifications",
-      { icon: "./assets/images/icon.png", color: "#0ea5e9" },
+      { icon: "./assets/images/icon.png", color: "#0ea5e9", mode: process.env.AVTOVOZOM_APNS_MODE ?? "production" },
     ],
     [
       "expo-image-picker",
