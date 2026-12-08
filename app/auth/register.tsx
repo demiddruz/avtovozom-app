@@ -1,11 +1,12 @@
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import { api } from "../../src/api/client";
 import { saveTokens } from "../../src/auth/storage";
 import { useAuth } from "../../src/auth/AuthContext";
 import { PdConsent } from "../../src/components/PdConsent";
+import {processingConsentFields} from "../../src/lib/processingConsent";
 import { Button, ErrorText, Input, Screen } from "../../src/components/ui";
 import { colors, radius, spacing } from "../../src/theme/colors";
 import { formatRuPhoneMask, normalizeRuPhoneDigits, phoneDigitsToApi } from "../../src/utils/phone";
@@ -20,16 +21,17 @@ export default function RegisterScreen() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pdConsent, setPdConsent] = useState(false);
+  const [termsAccepted,setTermsAccepted]=useState(false);
 
   const start = async () => {
-    if (!pdConsent) {
+    if (!pdConsent || !termsAccepted) {
       setError("Подтвердите согласие с политикой и пользовательским соглашением.");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      await api.registerStart(email.trim(), phoneDigitsToApi(phoneDigits), fullName.trim());
+      await api.registerStart(email.trim(), phoneDigitsToApi(phoneDigits), fullName.trim(),processingConsentFields(pdConsent,termsAccepted));
       setStep("code");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка");
@@ -56,7 +58,7 @@ export default function RegisterScreen() {
   };
 
   return (
-    <Screen style={styles.container}>
+    <Screen><ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <Text style={styles.brand}>Avtovozom</Text>
       <Text style={styles.title}>{step === "form" ? "Регистрация" : "Код из email"}</Text>
       <Text style={styles.lead}>
@@ -81,8 +83,8 @@ export default function RegisterScreen() {
               placeholder="Телефон"
               keyboardType="phone-pad"
             />
-            <PdConsent checked={pdConsent} onChange={setPdConsent} />
-            <Button title="Получить код" onPress={start} loading={busy} disabled={!pdConsent} />
+            <PdConsent checked={pdConsent} onChange={setPdConsent} termsChecked={termsAccepted} onTermsChange={setTermsAccepted}/>
+            <Button title="Получить код" onPress={start} loading={busy} disabled={!pdConsent||!termsAccepted} />
           </>
         ) : (
           <>
@@ -97,13 +99,13 @@ export default function RegisterScreen() {
           Уже есть аккаунт? <Text style={styles.link}>Войти</Text>
         </Text>
       </Pressable>
-    </Screen>
+    </ScrollView></Screen>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     padding: spacing.xxl,
     gap: spacing.sm,
     justifyContent: "center",

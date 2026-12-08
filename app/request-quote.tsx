@@ -8,6 +8,7 @@ import type { Car } from "../src/api/types";
 import { saveTokens } from "../src/auth/storage";
 import { useAuth } from "../src/auth/AuthContext";
 import { PdConsent } from "../src/components/PdConsent";
+import {processingConsentFields} from "../src/lib/processingConsent";
 import { Button, ErrorText, Input, Screen } from "../src/components/ui";
 import { colors, radius, spacing } from "../src/theme/colors";
 import { formatRub, mediaSrc } from "../src/utils/format";
@@ -55,6 +56,8 @@ export default function RequestQuoteScreen() {
   const [busy, setBusy] = useState(false);
   const [pendingChatId, setPendingChatId] = useState<number | null>(null);
   const [pdConsent, setPdConsent] = useState(false);
+  const [termsAccepted,setTermsAccepted]=useState(false);
+  const needsConsent=!auth.isAuthenticated||!carId;
 
   useEffect(() => {
     if (!carId) return;
@@ -90,6 +93,7 @@ export default function RequestQuoteScreen() {
         return;
       }
       await api.createFreeformLead({
+        ...processingConsentFields(pdConsent,termsAccepted),
         email: (auth.me?.email || email).trim().toLowerCase(),
         phone: phoneDigitsToApi(phoneDigits),
         full_name: (auth.me?.full_name || fullName).trim(),
@@ -105,7 +109,7 @@ export default function RequestQuoteScreen() {
   };
 
   const submitLead = async () => {
-    if (!auth.isAuthenticated && !pdConsent) {
+    if (needsConsent && (!pdConsent||!termsAccepted)) {
       setError("Подтвердите согласие с политикой и пользовательским соглашением.");
       return;
     }
@@ -121,6 +125,7 @@ export default function RequestQuoteScreen() {
       const packed = packQuoteComment({ comment, city });
       if (carId) {
         const res = await api.createLead({
+          ...processingConsentFields(pdConsent,termsAccepted),
           email: email.trim().toLowerCase(),
           phone: phoneDigitsToApi(phoneDigits),
           full_name: fullName.trim(),
@@ -132,6 +137,7 @@ export default function RequestQuoteScreen() {
         setStep("code");
       } else {
         const res = await api.createFreeformLead({
+          ...processingConsentFields(pdConsent,termsAccepted),
           email: email.trim().toLowerCase(),
           phone: phoneDigitsToApi(phoneDigits),
           full_name: fullName.trim(),
@@ -235,12 +241,12 @@ export default function RequestQuoteScreen() {
                 multiline
                 style={styles.comment}
               />
-              {!auth.isAuthenticated ? <PdConsent checked={pdConsent} onChange={setPdConsent} /> : null}
+              {needsConsent ? <PdConsent checked={pdConsent} onChange={setPdConsent} termsChecked={termsAccepted} onTermsChange={setTermsAccepted}/> : null}
               <Button
                 title={carId ? "Получить расчёт" : "Отправить заявку"}
                 onPress={submitLead}
                 loading={busy}
-                disabled={!auth.isAuthenticated && !pdConsent}
+                disabled={needsConsent && (!pdConsent||!termsAccepted)}
               />
               {!auth.isAuthenticated ? (
                 <Pressable onPress={() => router.push("/(tabs)/login")} style={styles.loginLink}>

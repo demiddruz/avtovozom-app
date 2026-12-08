@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { api } from "../api/client";
 import { PdConsent } from "./PdConsent";
+import {processingConsentFields} from "../lib/processingConsent";
 import { Button, ErrorText, Input } from "./ui";
 import { colors, radius, spacing } from "../theme/colors";
 import { formatRuPhoneMask, normalizeRuPhoneDigits, phoneDigitsToApi } from "../utils/phone";
@@ -16,9 +17,10 @@ export function DeliveryLeadForm({ source }: { source: string }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [pdConsent, setPdConsent] = useState(false);
+  const [termsAccepted,setTermsAccepted]=useState(false);
 
   const submit = async () => {
-    if (!pdConsent) {
+    if (!pdConsent||!termsAccepted) {
       setError("Подтвердите согласие с политикой и пользовательским соглашением.");
       return;
     }
@@ -26,6 +28,7 @@ export function DeliveryLeadForm({ source }: { source: string }) {
     setError("");
     try {
       const res = await api.createFreeformLead({
+        ...processingConsentFields(pdConsent,termsAccepted),
         email: email.trim(),
         phone: phoneDigitsToApi(phoneDigits),
         full_name: fullName.trim(),
@@ -52,8 +55,8 @@ export function DeliveryLeadForm({ source }: { source: string }) {
         keyboardType="phone-pad"
       />
       <Input value={comment} onChangeText={setComment} placeholder="Комментарий" multiline />
-      <PdConsent checked={pdConsent} onChange={setPdConsent} />
-      <Button title="Отправить" onPress={submit} loading={busy} disabled={!pdConsent} />
+      <PdConsent checked={pdConsent} onChange={setPdConsent} termsChecked={termsAccepted} onTermsChange={setTermsAccepted}/>
+      <Button title="Отправить" onPress={submit} loading={busy} disabled={!pdConsent||!termsAccepted} />
       <ErrorText>{error}</ErrorText>
       {message ? <Text style={styles.ok}>{message}</Text> : null}
     </View>

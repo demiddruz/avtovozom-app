@@ -25,6 +25,7 @@ import type {
   TokenOut,
 } from "./types";
 import { getAccessToken, getRefreshToken, saveTokens } from "../auth/storage";
+import {PD_CONSENT_VERSION,type SubmissionConsent} from "../lib/processingConsent";
 
 type FetchOptions = {
   method?: string;
@@ -104,10 +105,10 @@ export const api = {
       body: { email, password, device_name: Device.modelName ?? "Avtovozom App" },
     }),
 
-  registerStart: (email: string, phone: string, full_name: string) =>
+  registerStart: (email: string, phone: string, full_name: string, consent:SubmissionConsent) =>
     apiFetch<{ ok: boolean; message: string }>("/auth/register/start", {
       skipAuth: true,
-      body: { email, phone, full_name },
+      body: { email, phone, full_name, ...consent },
     }),
 
   registerVerify: (email: string, code: string) =>
@@ -164,7 +165,7 @@ export const api = {
   createRequest: (car_id: number, comment = "") =>
     apiFetch<CalculationRequest>("/requests", { body: { car_id, comment } }),
 
-  createLead: (data: {
+  createLead: (data: SubmissionConsent & {
     email: string;
     phone: string;
     full_name: string;
@@ -175,7 +176,7 @@ export const api = {
     { skipAuth: true, body: data }
   ),
 
-  createFreeformLead: (data: { email: string; phone: string; full_name: string; comment: string }) =>
+  createFreeformLead: (data: SubmissionConsent & { email: string; phone: string; full_name: string; comment: string }) =>
     apiFetch<{ ok: boolean; message: string }>("/requests/freeform-lead", { skipAuth: true, body: data }),
 
   getMyRequests: () => apiFetch<CalculationRequest[]>("/requests/my"),
@@ -197,10 +198,10 @@ export const api = {
 
   getFaq: () => apiFetch<FaqItem[]>("/faq", { skipAuth: true }),
 
-  sendGuestMessage: (text: string, guest_token?: string | null) =>
+  sendGuestMessage: (text: string, guest_token: string | null, pdConsent:boolean) =>
     apiFetch<{ guest_token: string; chat_id: number; message: ChatMessage }>(
       "/public/guest-chats/messages",
-      { skipAuth: true, body: { text, guest_token: guest_token || null } }
+      { skipAuth: true, body: { text, guest_token: guest_token || null, pd_consent:pdConsent,consent_version:PD_CONSENT_VERSION } }
     ),
 
   getGuestMessages: (guestToken: string, limit = 80, offset = 0) =>
