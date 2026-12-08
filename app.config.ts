@@ -20,6 +20,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     supportsTablet: true,
     buildNumber: "1",
     bundleIdentifier: "com.avtovozom.app",
+    entitlements: { "aps-environment": process.env.AVTOVOZOM_APNS_MODE === "development" ? "development" : "production" },
     associatedDomains: ["applinks:avtovozom.com"],
     infoPlist: {
       NSFaceIDUsageDescription: "Для быстрого входа в профиль и сообщения.",
@@ -67,7 +68,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     "expo-secure-store",
     [
       "expo-notifications",
-      { icon: "./assets/images/icon.png", color: "#0ea5e9", mode: process.env.AVTOVOZOM_APNS_MODE ?? "production" },
+      { icon: "./assets/images/icon.png", color: "#0ea5e9", mode: process.env.AVTOVOZOM_APNS_MODE === "development" ? "development" : "production" },
     ],
     [
       "expo-image-picker",
