@@ -6,6 +6,7 @@ import {router} from "expo-router";
 import {useSafeAreaInsets} from "react-native-safe-area-context";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import {useAuth} from "../auth/AuthContext";
+import {api} from "../api/client";
 import {garageApi,ServiceKind} from "../api/garage";
 import {AppLogo} from "../components/AppLogo";
 import {PrivateImage} from "../components/PrivateImage";
@@ -23,6 +24,7 @@ export default function GarageScreen(){
   const query=useQuery({queryKey:["garage",auth.me?.id],queryFn:garageApi.get,enabled:auth.isAuthenticated&&!auth.locked&&focused,refetchInterval:focused?30000:false});
   const vehicle=query.data?.vehicles.find(v=>v.id===selected)??query.data?.vehicles[0];
   const details=useQuery({queryKey:["garage-vehicle",auth.me?.id,vehicle?.id],queryFn:()=>garageApi.details(vehicle!.id),enabled:Boolean(vehicle)&&auth.isAuthenticated&&!auth.locked&&focused,refetchInterval:focused?30000:false});
+  const requests=useQuery({queryKey:["garage-requests",auth.me?.id],queryFn:api.getMyRequests,enabled:auth.isAuthenticated&&!auth.locked&&focused,refetchInterval:focused?30000:false});
   const service=(kind:ServiceKind)=>{if(vehicle)router.push({pathname:"/garage/service",params:{id:vehicle.id,kind}})};
   const add=()=>auth.isAuthenticated?router.push("/garage/add"):router.push("/auth/register");
   const checking=details.data?.services.find(item=>item.kind==="purchase_verification"&&item.status!=="resolved");
@@ -53,6 +55,7 @@ export default function GarageScreen(){
         <Pressable accessibilityRole="button" onPress={()=>vehicle.purchase_verified?service("support"):checking?router.push(`/(tabs)/messages/${checking.chat_id}`):service("purchase_verification")} style={[s.priority,vehicle.purchase_verified&&{backgroundColor:colors.accentSoft,borderColor:colors.accentBorder}]}><NavigationIcon name="chat" size={29} plain/><View style={{flex:1}}><Text style={s.choiceTitle}>{vehicle.purchase_verified?"Приоритетное обслуживание":checking?"Проверяем покупку":"Покупали автомобиль у нас?"}</Text><Text style={s.choiceSub}>{vehicle.purchase_verified?"Чат по вашей машине. Менеджер сразу увидит её историю.":checking?"Откройте переписку с менеджером":"Подтвердите покупку и подключите приоритетное обслуживание"}</Text></View><Text style={s.chevron}>›</Text></Pressable>
         <Text style={s.section}>История автомобиля</Text><Row title="Документы и обслуживание" subtitle="Договор, осмотры, чеки и ваши записи" icon={<FontAwesome name="file-text-o" size={19} color="#0369a1"/>} onPress={()=>openVehicle("history")}/><Row title="Мои обращения" subtitle="Ответы и предложения по машине" icon={<NavigationIcon name="chat" size={20} plain/>} onPress={()=>openVehicle("services")}/>
       </>}
+      {auth.isAuthenticated&&!auth.locked&&<Row title={requests.data?`Заявки на автомобиль · ${requests.data.length}`:"Заявки на автомобиль"} subtitle="Расчёты, предложения и переписка с менеджером" icon={<FontAwesome name="file-text-o" size={19} color="#0369a1"/>} onPress={()=>router.push("/my-requests")}/>}
     </ScrollView>
   </View>;
 }
