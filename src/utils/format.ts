@@ -6,7 +6,7 @@ export function getApiBase(): string {
   let url =
     process.env.EXPO_PUBLIC_API_URL ??
     (Constants.expoConfig?.extra?.apiUrl as string | undefined) ??
-    "http://localhost:8000";
+    "https://api.avtovozom.com";
   url = url.replace(/\/$/, "");
 
   // Android-эмулятор: localhost — это сам эмулятор, не Mac. 10.0.2.2 = хост-машина.

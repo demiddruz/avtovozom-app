@@ -32,6 +32,7 @@ type FetchOptions = {
   token?: string | null;
   formData?: FormData;
   skipAuth?: boolean;
+  retried?: boolean;
 };
 
 let refreshPromise: Promise<string> | null = null;
@@ -80,10 +81,10 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     body: opts.formData ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
   });
 
-  if (res.status === 401 && !opts.skipAuth) {
+  if (res.status === 401 && !opts.skipAuth && !opts.retried) {
     try {
       const newToken = await refreshAccessToken();
-      return apiFetch<T>(path, { ...opts, token: newToken });
+      return apiFetch<T>(path, { ...opts, token: newToken, retried: true });
     } catch {
       throw new Error("Сессия истекла");
     }

@@ -35,6 +35,6 @@ export function AppLogo({ size = "md", showTagline = false, dark = false }: Prop
 
 const styles = StyleSheet.create({
   wrap: { flexDirection: "row", alignItems: "center", gap: 10 },
-  title: { fontWeight: "700", letterSpacing: 0.2 },
+  title: { fontFamily: "Manrope_800ExtraBold", letterSpacing: -0.6 },
   tagline: { fontSize: 12, marginTop: 2 },
 });

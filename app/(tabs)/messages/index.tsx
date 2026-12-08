@@ -156,6 +156,7 @@ export default function MessagesScreen() {
                 <Text style={styles.title} numberOfLines={1}>
                   {item.title || item.peer_display || "Чат"}
                 </Text>
+                {item.priority_service&&<Text style={{fontFamily:"Manrope_700Bold",fontSize:10,color:"#0369a1",backgroundColor:colors.accentSoft,paddingHorizontal:7,paddingVertical:5,borderRadius:6,overflow:"hidden"}}>Приоритет</Text>}
                 {item.unread_count > 0 ? (
                   <View style={styles.badge}>
                     <Text style={styles.badgeText}>{item.unread_count}</Text>

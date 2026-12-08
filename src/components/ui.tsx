@@ -59,7 +59,7 @@ export function Button({
         ? colors.bg
         : variant === "cta"
           ? colors.accentCta
-          : colors.accent;
+          : colors.accentCta;
   const color = variant === "secondary" ? colors.text : "#fff";
   return (
     <Pressable

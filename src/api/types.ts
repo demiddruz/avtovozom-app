@@ -101,6 +101,7 @@ export type TokenOut = {
 };
 
 export type ChatListItem = {
+  priority_service?: boolean;
   id: number;
   chat_type: string;
   title: string;

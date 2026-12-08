@@ -16,13 +16,16 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     backgroundColor: "#0f172a",
   },
   ios: {
+    appleTeamId: "RQ8WGC785X",
     supportsTablet: true,
+    buildNumber: "1",
     bundleIdentifier: "com.avtovozom.app",
     associatedDomains: ["applinks:avtovozom.com"],
     infoPlist: {
       NSFaceIDUsageDescription: "Для быстрого входа в профиль и сообщения.",
       NSCameraUsageDescription: "Для отправки фото в чат.",
-      NSPhotoLibraryUsageDescription: "Для отправки фото в чат.",
+      NSPhotoLibraryUsageDescription: "Выберите фото автомобиля, аватар или вложение в чат.",
+      ITSAppUsesNonExemptEncryption: false,
     },
   },
   android: {
@@ -50,6 +53,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
   },
   plugins: [
+    "./plugins/withXcodeFmtCompat",
     "expo-router",
     "expo-asset",
     [
@@ -68,14 +72,14 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       "expo-image-picker",
       {
-        photosPermission: "Разрешите доступ к фото для отправки в чат.",
+        photosPermission: "Выберите фото автомобиля, аватар или вложение в чат.",
         cameraPermission: "Разрешите доступ к камере для отправки фото в чат.",
       },
     ],
   ],
   experiments: { typedRoutes: true },
   extra: {
-    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000",
+    apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://api.avtovozom.com",
     eas: { projectId: process.env.EAS_PROJECT_ID ?? "" },
   },
 });

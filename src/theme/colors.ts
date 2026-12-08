@@ -10,7 +10,7 @@ export const colors = {
   accentHover: "#0284c7",
   accentSoft: "#e0f2fe",
   accentBorder: "#bae6fd",
-  accentCta: "#0ea5e9",
+  accentCta: "#0369a1",
   text: "#0f172a",
   textOnDark: "#f8fafc",
   muted: "#64748b",

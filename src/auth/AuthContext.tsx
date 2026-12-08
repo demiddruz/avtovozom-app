@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { AppState, AppStateStatus } from "react-native";
 
 import { api } from "../api/client";
@@ -33,6 +34,7 @@ type AuthContextValue = {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const queryClient = useQueryClient();
   const [me, setMe] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
   const [locked, setLocked] = useState(false);
@@ -80,14 +82,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const login = useCallback(async (email: string, password: string) => {
     const tokens = await api.login(email, password);
+    queryClient.clear();
     await saveTokens(tokens.access_token, tokens.refresh_token);
     await markUnlocked();
     setLocked(false);
     await refreshMe();
-  }, [refreshMe]);
+  }, [refreshMe, queryClient]);
 
   const logout = useCallback(async () => {
     const refresh = await clearTokens();
+    queryClient.clear();
     if (refresh) {
       try {
         await api.logoutSession(refresh);
@@ -97,7 +101,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setMe(null);
     setLocked(false);
-  }, []);
+  }, [queryClient]);
 
   const unlock = useCallback(async () => {
     const ok = await authenticateBiometric("Войдите в профиль и сообщения");

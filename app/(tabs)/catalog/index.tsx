@@ -73,9 +73,11 @@ export default function CatalogScreen() {
   });
 
   React.useEffect(() => {
-    if (!isAuthenticated) return;
-    api.getFavoriteIds().then((r: { car_ids: number[] }) => setFavoriteIds(new Set(r.car_ids))).catch(() => null);
-  }, [isAuthenticated]);
+    let active = true;
+    setFavoriteIds(new Set());
+    if (isAuthenticated) api.getFavoriteIds().then((r: { car_ids: number[] }) => { if(active)setFavoriteIds(new Set(r.car_ids)); }).catch(() => null);
+    return () => {active = false;};
+  }, [isAuthenticated, me?.id]);
 
   const onRefresh = useCallback(() => {
     brandsQuery.refetch();
