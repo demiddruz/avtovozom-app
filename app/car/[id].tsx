@@ -3,20 +3,18 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router, Stack } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
-import {
-  ActivityIndicator,
-  Dimensions,
+import { ActivityIndicator,
+  useWindowDimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Pressable,
   ScrollView,
   Share,
   StyleSheet,
   Text,
   View,
-  ViewToken,
-} from "react-native";
+  ViewToken } from "react-native";
+import { Pressable } from "../../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { go, goReplace } from "../../src/utils/nav";
 
@@ -26,6 +24,8 @@ import type { CarPhoto } from "../../src/api/types";
 import { useAuth } from "../../src/auth/AuthContext";
 import { BlogCard } from "../../src/components/blog/BlogCard";
 import { CarCard } from "../../src/components/CarCard";
+import { PhotoViewer } from "../../src/components/PhotoViewer";
+import { Button } from "../../src/components/ui";
 import { TrimConfigSheet } from "../../src/components/TrimConfigSheet";
 import { Card, Screen } from "../../src/components/ui";
 import { colors, radius, spacing } from "../../src/theme/colors";
@@ -37,11 +37,13 @@ import {
 } from "../../src/utils/carSpecs";
 import { carShareUrl, formatRub, mediaSrc } from "../../src/utils/format";
 
-const { width } = Dimensions.get("window");
 const HERO_H = 280;
 
 export default function CarDetailScreen() {
   const insets = useSafeAreaInsets();
+  const {width} = useWindowDimensions();
+  const galleryWidth = width - 24;
+  const [viewerOpen,setViewerOpen] = useState(false);
   const { id } = useLocalSearchParams<{ id: string }>();
   const carId = Number(id);
   const { isAuthenticated } = useAuth();
@@ -133,7 +135,7 @@ export default function CarDetailScreen() {
 
   const onGalleryScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const x = e.nativeEvent.contentOffset.x;
-    const next = Math.round(x / width);
+    const next = Math.round(x / galleryWidth);
     if (next !== photoIndex) setPhotoIndex(next);
   };
 
@@ -144,6 +146,7 @@ export default function CarDetailScreen() {
 
   const viewabilityConfig = useRef({ viewAreaCoveragePercentThreshold: 60 }).current;
 
+  if (query.isError) return <Screen style={styles.center}><Text style={{padding:20,color:colors.muted}}>Не удалось загрузить автомобиль.</Text><Button title="Повторить" onPress={()=>query.refetch()}/></Screen>;
   if (query.isLoading || !car) {
     return (
       <Screen style={styles.center}>
@@ -159,7 +162,7 @@ export default function CarDetailScreen() {
   const totalRub = car.price_breakdown?.total_rub ?? car.estimated_total_rub;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, {paddingTop:insets.top}]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScrollView style={styles.scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}>
@@ -175,13 +178,13 @@ export default function CarDetailScreen() {
               onMomentumScrollEnd={onGalleryScroll}
               onViewableItemsChanged={onViewableItemsChanged}
               viewabilityConfig={viewabilityConfig}
-              getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
+              getItemLayout={(_, index) => ({ length: galleryWidth, offset: galleryWidth * index, index })}
               renderItem={({ item }) => (
-                <Image source={{ uri: mediaSrc(item.storage_url) }} style={styles.hero} contentFit="cover" />
+                <Pressable accessibilityRole="button" accessibilityLabel="Открыть фото на весь экран" onPress={()=>setViewerOpen(true)}><Image source={{ uri: mediaSrc(item.storage_url) }} style={[styles.hero,{width:galleryWidth}]} contentFit="cover" /></Pressable>
               )}
             />
           ) : (
-            <View style={[styles.hero, styles.heroEmpty]} />
+            <View style={[styles.hero, styles.heroEmpty,{width:galleryWidth}]} />
           )}
           {photos.length > 1 ? (
             <View style={styles.dots}>
@@ -195,7 +198,7 @@ export default function CarDetailScreen() {
               ) : null}
             </View>
           ) : null}
-          <View style={[styles.heroBar, { paddingTop: insets.top + spacing.sm }]}>
+          <View style={[styles.heroBar, { paddingTop: spacing.sm }]}>
             <Pressable style={styles.iconBtn} onPress={() => router.back()} hitSlop={6}>
               <FontAwesome name="chevron-left" size={16} color="#fff" style={styles.backIcon} />
             </Pressable>
@@ -384,6 +387,7 @@ export default function CarDetailScreen() {
         <Text style={styles.ctaNote}>Расчёт под ключ · бесплатная консультация</Text>
       </View>
 
+      <PhotoViewer visible={viewerOpen} photos={photos.map(p=>({uri:mediaSrc(p.storage_url)}))} initialIndex={photoIndex} onClose={()=>setViewerOpen(false)}/>
       <TrimConfigSheet visible={trimOpen} car={car} onClose={() => setTrimOpen(false)} onAsk={askQuestion} />
     </View>
   );
@@ -393,8 +397,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   scroll: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
-  heroWrap: { position: "relative", backgroundColor: colors.border },
-  hero: { width, height: HERO_H, backgroundColor: colors.border },
+  heroWrap: { position: "relative", backgroundColor: colors.border, marginHorizontal:12, marginTop:12, borderRadius:20, overflow:"hidden" },
+  hero: { height: HERO_H, backgroundColor: colors.border },
   heroEmpty: { backgroundColor: colors.border },
   dots: {
     position: "absolute",

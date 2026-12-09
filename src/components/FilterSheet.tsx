@@ -1,15 +1,15 @@
+import { CatalogChoice, useModelPhotos } from "./CatalogChoice";
+import { CloseButton } from "./CloseButton";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
-import {
-  Modal,
-  Pressable,
+import { Modal,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "./HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "../api/client";
@@ -88,82 +88,6 @@ function SelectField({
   );
 }
 
-function PickerModal({
-  visible,
-  title,
-  options,
-  value,
-  onSelect,
-  onClose,
-}: {
-  visible: boolean;
-  title: string;
-  options: Array<{ value: number; label: string }>;
-  value: number | null;
-  onSelect: (v: number | null) => void;
-  onClose: () => void;
-}) {
-  const insets = useSafeAreaInsets();
-  const [q, setQ] = useState("");
-  const filtered = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    if (!needle) return options;
-    return options.filter((o) => o.label.toLowerCase().includes(needle));
-  }, [options, q]);
-
-  return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.pickerBackdrop}>
-        <View style={[styles.pickerSheet, { paddingBottom: insets.bottom + spacing.md }]}>
-          <View style={styles.pickerHeader}>
-            <Text style={styles.pickerTitle}>{title}</Text>
-            <Pressable onPress={onClose} hitSlop={12}>
-              <FontAwesome name="times" size={20} color={colors.text} />
-            </Pressable>
-          </View>
-          <TextInput
-            style={styles.pickerSearch}
-            placeholder="Поиск"
-            placeholderTextColor={colors.muted}
-            value={q}
-            onChangeText={setQ}
-            autoCorrect={false}
-          />
-          <ScrollView keyboardShouldPersistTaps="handled">
-            <Pressable
-              style={styles.pickerRow}
-              onPress={() => {
-                onSelect(null);
-                onClose();
-              }}
-            >
-              <Text style={[styles.pickerRowText, value == null && styles.pickerRowOn]}>Любая</Text>
-              {value == null ? <FontAwesome name="check" size={14} color={colors.accent} /> : null}
-            </Pressable>
-            {filtered.map((opt) => (
-              <Pressable
-                key={opt.value}
-                style={styles.pickerRow}
-                onPress={() => {
-                  onSelect(opt.value);
-                  onClose();
-                }}
-              >
-                <Text style={[styles.pickerRowText, value === opt.value && styles.pickerRowOn]}>
-                  {opt.label}
-                </Text>
-                {value === opt.value ? (
-                  <FontAwesome name="check" size={14} color={colors.accent} />
-                ) : null}
-              </Pressable>
-            ))}
-          </ScrollView>
-        </View>
-      </View>
-    </Modal>
-  );
-}
-
 export function FilterSheet({
   visible,
   filters,
@@ -212,16 +136,25 @@ export function FilterSheet({
   }, [selectedModel]);
   const selectedGeneration = generations.find((g) => g.id === filters.generationId) ?? null;
 
+  const modelPhotos = useModelPhotos(filters.brandId, visible);
+  const closePicker = () => { setBrandPicker(false); setModelPicker(false); setGenerationPicker(false); };
+  const selecting = brandPicker || modelPicker || generationPicker;
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={selecting ? closePicker : onClose}>
       <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }, selecting && { height: "88%" }]}>
+          {selecting ? <CatalogChoice key={brandPicker ? "brand" : modelPicker ? "model" : "generation"}
+            title={brandPicker ? "Марка" : modelPicker ? "Модель" : "Поколение"}
+            options={brandPicker ? brands.map(b => ({ value: b.id, label: b.name, count: b.listings_count, image: b.logo_storage_url })) : modelPicker ? models.map(m => ({ value: m.id, label: m.name, count: m.listings_count, image: modelPhotos[m.id], photo: true })) : generations.map(g => ({ value: g.id, label: g.name, count: g.listings_count }))}
+            value={brandPicker ? filters.brandId : modelPicker ? filters.modelId : filters.generationId}
+            onSelect={id => onChange(brandPicker ? { ...filters, brandId: id, modelId: null, generationId: null } : modelPicker ? { ...filters, modelId: id, generationId: null } : { ...filters, generationId: id })}
+            onClose={closePicker} loading={treeQuery.isLoading} error={treeQuery.isError} retry={() => treeQuery.refetch()}/>
+            : <>
+
           <View style={styles.header}>
-            <Pressable onPress={onClose} hitSlop={12}>
-              <FontAwesome name="close" size={20} color={colors.text} />
-            </Pressable>
-            <Text style={styles.title}>Параметры</Text>
-            <Pressable onPress={() => onChange(EMPTY_CATALOG_FILTERS)} hitSlop={12}>
+            <View style={{ width: 82 }}><CloseButton onPress={onClose}/></View>
+            <Text style={[styles.title, { flex: 1, textAlign: "center" }]}>Параметры</Text>
+            <Pressable onPress={() => onChange(EMPTY_CATALOG_FILTERS)} style={{ width: 82, minHeight: 54, alignItems: "flex-end", justifyContent: "center" }}>
               <Text style={styles.reset}>Сбросить</Text>
             </Pressable>
           </View>
@@ -257,18 +190,18 @@ export function FilterSheet({
             <View style={styles.group}>
               <View style={styles.priceInputs}>
                 <Input
-                  placeholder="от"
+                  placeholder="От"
                   keyboardType="number-pad"
-                  value={filters.rubFrom ? String(filters.rubFrom) : ""}
+                  value={filters.rubFrom ? filters.rubFrom.toLocaleString("ru-RU") : ""}
                   onChangeText={(v) =>
                     onChange({ ...filters, rubFrom: v ? Number(v.replace(/\D/g, "")) : null })
                   }
                   style={styles.priceField}
                 />
                 <Input
-                  placeholder="до"
+                  placeholder="До"
                   keyboardType="number-pad"
-                  value={filters.rubTo ? String(filters.rubTo) : ""}
+                  value={filters.rubTo ? filters.rubTo.toLocaleString("ru-RU") : ""}
                   onChangeText={(v) =>
                     onChange({ ...filters, rubTo: v ? Number(v.replace(/\D/g, "")) : null })
                   }
@@ -295,7 +228,7 @@ export function FilterSheet({
             <View style={styles.group}>
               <View style={styles.priceInputs}>
                 <Input
-                  placeholder="от"
+                  placeholder="От"
                   keyboardType="number-pad"
                   value={filters.yearFrom ? String(filters.yearFrom) : ""}
                   onChangeText={(v) => {
@@ -305,7 +238,7 @@ export function FilterSheet({
                   style={styles.priceField}
                 />
                 <Input
-                  placeholder="до"
+                  placeholder="До"
                   keyboardType="number-pad"
                   value={filters.yearTo ? String(filters.yearTo) : ""}
                   onChangeText={(v) => {
@@ -367,35 +300,10 @@ export function FilterSheet({
           </ScrollView>
 
           <Button title="Показать объявления" onPress={onApply} />
+          </>}
         </View>
       </View>
 
-      <PickerModal
-        visible={brandPicker}
-        title="Марка"
-        options={brands.map((b) => ({ value: b.id, label: b.name }))}
-        value={filters.brandId}
-        onSelect={(id) =>
-          onChange({ ...filters, brandId: id, modelId: null, generationId: null })
-        }
-        onClose={() => setBrandPicker(false)}
-      />
-      <PickerModal
-        visible={modelPicker}
-        title="Модель"
-        options={models.map((m) => ({ value: m.id, label: m.name }))}
-        value={filters.modelId}
-        onSelect={(id) => onChange({ ...filters, modelId: id, generationId: null })}
-        onClose={() => setModelPicker(false)}
-      />
-      <PickerModal
-        visible={generationPicker}
-        title="Поколение"
-        options={generations.map((g) => ({ value: g.id, label: g.name }))}
-        value={filters.generationId}
-        onSelect={(id) => onChange({ ...filters, generationId: id })}
-        onClose={() => setGenerationPicker(false)}
-      />
     </Modal>
   );
 }
@@ -451,7 +359,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     borderRadius: radius.md,
     paddingHorizontal: 12,
-    minHeight: 44,
+    minHeight: 54,
   },
   selectBtnDisabled: { opacity: 0.5 },
   selectValue: { flex: 1, fontSize: 15, fontWeight: "600", color: colors.text },
@@ -459,6 +367,9 @@ const styles = StyleSheet.create({
   priceInputs: { flexDirection: "row", gap: 8 },
   priceField: {
     flex: 1,
+    minHeight: 56,
+    fontSize: 17,
+    borderRadius: 14,
     marginBottom: 0,
     backgroundColor: colors.surface,
   },
@@ -466,15 +377,16 @@ const styles = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: spacing.sm },
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 9,
+    paddingVertical: 12,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
     borderColor: colors.border,
   },
-  chipActive: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accentBorder },
   chipText: { fontSize: 13, color: colors.text, fontWeight: "600" },
-  chipTextActive: { color: colors.textOnDark },
+  chipTextActive: { color: colors.accentCta },
   pickerBackdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,0.45)" },
   pickerSheet: {
     backgroundColor: colors.surface,

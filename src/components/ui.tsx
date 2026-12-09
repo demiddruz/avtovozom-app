@@ -1,14 +1,12 @@
 import React from "react";
-import {
-  ActivityIndicator,
-  Pressable,
+import { ActivityIndicator,
   StyleSheet,
   Text,
   TextInput,
   TextInputProps,
   View,
-  ViewStyle,
-} from "react-native";
+  ViewStyle } from "react-native";
+import { Pressable } from "./HapticPressable";
 
 import { colors, radius } from "../theme/colors";
 
@@ -28,11 +26,11 @@ export function Muted({ children }: { children: React.ReactNode }) {
   return <Text style={styles.muted}>{children}</Text>;
 }
 
-export function Input(props: TextInputProps) {
+export function Input({ style, ...props }: TextInputProps) {
   return (
     <TextInput
       placeholderTextColor={colors.muted}
-      style={[styles.input, props.style]}
+      style={[styles.input, style]}
       showSoftInputOnFocus
       {...props}
     />
@@ -112,6 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     paddingHorizontal: 14,
     paddingVertical: 13,
+    minHeight: 52,
     fontSize: 15,
     color: colors.text,
     marginBottom: 12,

@@ -3,18 +3,16 @@ import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  ActivityIndicator,
+import { ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "../../../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { go, goReplace } from "../../../src/utils/nav";
 

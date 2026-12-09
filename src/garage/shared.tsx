@@ -1,14 +1,15 @@
 import React from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "../components/HapticPressable";
 import * as ImagePicker from "expo-image-picker";
 import { colors } from "../theme/colors";
 export const careTitles={parts:"Подобрать деталь",maintenance:"Записаться на ТО",upgrade:"Русификация и доработки",trip:"Подготовить к поездке",support:"Чат по обслуживанию",purchase_verification:"Подтвердить покупку"};
 export const caseStatuses:Record<string,string>={new:"Принято",in_progress:"В работе",waiting:"Ожидаем ответ",resolved:"Завершено"};
 export async function selectPhoto(){
-  const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsEditing:false,quality:1});
+  const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:["images"],allowsEditing:false,quality:1,preferredAssetRepresentationMode:ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Current});
   if(result.canceled)return null;
   const asset=result.assets[0];
-  if((asset.fileSize??0)>8*1024*1024||asset.width*asset.height>60_000_000){Alert.alert("Выберите фото поменьше","Подойдёт фотография до 8 МБ и 60 мегапикселей.");return null}
+  if(asset.width*asset.height>60_000_000){Alert.alert("Выберите фото поменьше","Подойдёт фотография до 60 мегапикселей. Размер файла уменьшим перед загрузкой.");return null}
   return asset;
 }
 export function initials(name:string){return name.trim().split(/\s+/).slice(0,2).map(p=>p[0]).join("").toUpperCase()||"Я"}

@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "./HapticPressable";
 
 import { colors, spacing } from "../theme/colors";
 import * as WebBrowser from "expo-web-browser";

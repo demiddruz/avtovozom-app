@@ -1,15 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React, { useState } from "react";
-import {
-  ActivityIndicator,
+import { ActivityIndicator,
   FlatList,
-  Pressable,
   RefreshControl,
   StyleSheet,
   Text,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "../../src/components/HapticPressable";
 import { go, goReplace } from "../../src/utils/nav";
 
 import { api } from "../../src/api/client";

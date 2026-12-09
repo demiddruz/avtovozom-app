@@ -2,17 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
+import { ActivityIndicator,
   FlatList,
-  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "../../src/components/HapticPressable";
 
 import { api } from "../../src/api/client";
 import type { BlogSection, BlogTag } from "../../src/api/blogTypes";

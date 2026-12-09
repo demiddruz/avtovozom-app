@@ -6,19 +6,18 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: "avtovozom-app",
   version: "1.0.0",
   orientation: "portrait",
-  icon: "./assets/images/icon.png",
+  icon: "./assets/images/icon-winter-2026.png",
   scheme: "avtovozom",
   userInterfaceStyle: "light",
   newArchEnabled: true,
   splash: {
-    image: "./assets/images/logo-white.png",
     resizeMode: "contain",
-    backgroundColor: "#0f172a",
+    backgroundColor: "#f3fbff",
   },
   ios: {
     appleTeamId: "RQ8WGC785X",
     supportsTablet: true,
-    buildNumber: "1",
+    buildNumber: "2",
     bundleIdentifier: "com.avtovozom.app",
     entitlements: { "aps-environment": process.env.AVTOVOZOM_APNS_MODE === "development" ? "development" : "production" },
     associatedDomains: ["applinks:avtovozom.com"],
@@ -55,6 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     "./plugins/withXcodeFmtCompat",
+    ["expo-splash-screen", { backgroundColor: "#f3fbff" }],
     "expo-router",
     "expo-asset",
     [

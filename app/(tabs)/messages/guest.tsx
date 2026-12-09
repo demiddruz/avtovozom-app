@@ -1,16 +1,14 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
-import {
-  FlatList,
+import { FlatList,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "../../../src/components/HapticPressable";
 
 import { api } from "../../../src/api/client";
 import type { ChatMessage } from "../../../src/api/types";

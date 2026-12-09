@@ -1,5 +1,6 @@
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "./HapticPressable";
 
 import { colors, radius } from "../theme/colors";
 
@@ -50,6 +51,7 @@ const styles = StyleSheet.create({
   btn: {
     paddingHorizontal: 12,
     paddingVertical: 10,
+    minHeight: 44,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
@@ -59,7 +61,7 @@ const styles = StyleSheet.create({
   },
   btnHalf: { flex: 1 },
   btnFlex: { minWidth: "22%" },
-  btnOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  btnOn: { backgroundColor: colors.accentSoft, borderColor: colors.accentBorder },
   btnText: { fontSize: 13, fontWeight: "700", color: colors.text },
-  btnTextOn: { color: colors.textOnDark },
+  btnTextOn: { color: colors.accentCta },
 });

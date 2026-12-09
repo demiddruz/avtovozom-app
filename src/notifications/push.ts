@@ -60,8 +60,10 @@ export function usePushNotifications() {
       const data = response.notification.request.content.data as {
         chat_id?: number;
         request_id?: number;
+        car_id?: number;
       };
       if (data.chat_id) router.push(`/(tabs)/messages/${data.chat_id}`);
+      else if (data.car_id) router.push(`/car/${data.car_id}`);
       else if (data.request_id) router.push("/my-requests");
     });
     return () => sub.remove();

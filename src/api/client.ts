@@ -36,6 +36,14 @@ type FetchOptions = {
   retried?: boolean;
 };
 
+async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), options.body instanceof FormData ? 90_000 : 30_000);
+  try { return await fetch(url, { ...options, signal: controller.signal }); }
+  catch (error) { if (controller.signal.aborted) throw new Error("Сервер долго не отвечает. Проверьте соединение и результат действия перед повтором."); if (error instanceof TypeError) throw new Error("Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз."); throw error; }
+  finally { clearTimeout(timer); }
+}
+
 let refreshPromise: Promise<string> | null = null;
 
 async function refreshAccessToken(): Promise<string> {
@@ -43,7 +51,7 @@ async function refreshAccessToken(): Promise<string> {
   refreshPromise = (async () => {
     const refresh = await getRefreshToken();
     if (!refresh) throw new Error("Нет refresh token");
-    const res = await fetch(`${getApiBase()}/auth/refresh`, {
+    const res = await fetchWithTimeout(`${getApiBase()}/auth/refresh`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -76,7 +84,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${getApiBase()}${path}`, {
+  const res = await fetchWithTimeout(`${getApiBase()}${path}`, {
     method: opts.method ?? (opts.body || opts.formData ? "POST" : "GET"),
     headers,
     body: opts.formData ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),

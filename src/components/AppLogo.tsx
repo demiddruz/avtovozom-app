@@ -1,4 +1,4 @@
-import { Image } from "expo-image";
+import { BrandMark } from "./BrandMark";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -18,11 +18,7 @@ export function AppLogo({ size = "md", showTagline = false, dark = false }: Prop
 
   return (
     <View style={styles.wrap}>
-      <Image
-        source={dark ? require("../../assets/images/logo-white.png") : require("../../assets/images/logo.png")}
-        style={{ width: logoSize, height: logoSize }}
-        contentFit="contain"
-      />
+      <BrandMark size={logoSize} light={dark} />
       <View>
         <Text style={[styles.title, { fontSize: titleSize, color: textColor }]}>avtovozom</Text>
         {showTagline ? (

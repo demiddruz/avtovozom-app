@@ -1,3 +1,4 @@
+import { PhotoPreparation, usePhotoSelection } from "../../src/components/PhotoPreparation";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { router } from "expo-router";
 import React, { useState } from "react";
@@ -8,7 +9,8 @@ import {garageApi} from "../../src/api/garage";
 import {PhotoCropper} from "../../src/components/PhotoCropper";
 import {PrivateImage} from "../../src/components/PrivateImage";
 import {initials,selectPhoto} from "../../src/garage/shared";
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { Pressable } from "../../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../../src/api/client";
 import { useAuth } from "../../src/auth/AuthContext";
@@ -45,6 +47,7 @@ function NavRow({
 }
 
 export default function ProfileScreen() {
+  const photoSelection = usePhotoSelection();
   const insets = useSafeAreaInsets();
   const auth = useAuth();
   const cache=useQueryClient();
@@ -196,7 +199,7 @@ export default function ProfileScreen() {
       {section === "data" ? (
         <View style={styles.panel}>
           <Text style={styles.panelTitle}>Мои данные</Text>
-          <Button title="Выбрать фото и кадрировать" variant="secondary" disabled={busy} onPress={async()=>{try{setCropAsset(await selectPhoto())}catch{setError("Не удалось открыть фотографии")}}}/>
+          <PhotoPreparation visible={photoSelection.preparing}/><Button title="Выбрать фото и кадрировать" variant="secondary" disabled={busy || photoSelection.preparing} onPress={async()=>{try{setCropAsset(await photoSelection.pick())}catch{setError("Не удалось открыть фотографии")}}}/>
           <Text style={styles.navSub}>Переместите фото в рамке и выберите нужную область. Имя и фото сохраняются по кнопке ниже.</Text>
           <Text style={styles.navTitle}>Как к вам обращаться?</Text>
           <Input accessibilityLabel="Имя" editable={!busy} value={fullName} onChangeText={setFullName} placeholder="Имя" />
@@ -230,12 +233,12 @@ export default function ProfileScreen() {
         </View>
       ) : null}
 
-      <Text style={{textAlign:"center",color:colors.muted,fontSize:11}}>Avtovozom {Constants.expoConfig?.version} ({Constants.expoConfig?.ios?.buildNumber??"1"})</Text>
+
       <PhotoCropper asset={cropAsset} kind="avatar" onCancel={()=>setCropAsset(null)} onSave={uri=>{setAvatarDraft(uri);setCropAsset(null)}}/>
       <Button title="Выйти" variant="danger" onPress={() => auth.logout()} />
       <ErrorText>{error}</ErrorText>
       {saved ? <Text style={styles.saved}>{saved}</Text> : null}
-    </ScrollView>
+    <Text style={{textAlign:"center",color:colors.muted,fontSize:11,paddingVertical:16}}>Avtovozom {Constants.expoConfig?.version} · сборка {Constants.platform?.ios?.buildNumber ?? Constants.expoConfig?.ios?.buildNumber ?? "dev"}</Text></ScrollView>
   );
 }
 

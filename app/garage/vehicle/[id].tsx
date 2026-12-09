@@ -1,5 +1,7 @@
+import { PhotoPreparation, usePhotoSelection } from "../../../src/components/PhotoPreparation";
 import React,{useState} from "react";
-import {ActivityIndicator,Alert,KeyboardAvoidingView,Platform,Pressable,RefreshControl,ScrollView,Text,View} from "react-native";
+import { ActivityIndicator,Alert,KeyboardAvoidingView,Platform,RefreshControl,ScrollView,Text,View } from "react-native";
+import { Pressable } from "../../../src/components/HapticPressable";
 import {router,useLocalSearchParams} from "expo-router";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import * as DocumentPicker from "expo-document-picker";
@@ -18,6 +20,7 @@ import {formatRub,getApiBase} from "../../../src/utils/format";
 import {colors} from "../../../src/theme/colors";
 
 export default function VehicleScreen(){
+  const photoSelection = usePhotoSelection();
   const {id,section:initialSection}=useLocalSearchParams<{id:string;section?:string}>();
   const vehicleId=Number(id),auth=useAuth(),cache=useQueryClient();
   const query=useQuery({queryKey:["garage-vehicle",auth.me?.id,vehicleId],queryFn:()=>garageApi.details(vehicleId),enabled:auth.isAuthenticated&&!auth.locked&&Number.isInteger(vehicleId)});
@@ -71,11 +74,11 @@ export default function VehicleScreen(){
   if(!vehicle)return <View style={s.content}><Text style={s.error}>{query.error instanceof Error?query.error.message:"Автомобиль не найден"}</Text><Button title="Повторить" onPress={()=>{query.refetch()}}/></View>;
   const order=vehicle.order,isOwner=vehicle.owner_user_id===auth.me?.id,customer=query.data!.customer;
   return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==="ios"?"padding":undefined} keyboardVerticalOffset={100}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={query.isRefetching} onRefresh={()=>{query.refetch()}}/>}>
-    <Text style={s.title}>{vehicle.brand} {vehicle.model}</Text><Text style={s.hint}>{vehicle.year} · {vehicle.mileage_km.toLocaleString("ru-RU")} км{vehicle.vin?` · VIN ${vehicle.vin}`:""}</Text>
+    <PhotoPreparation visible={photoSelection.preparing}/><Text style={s.title}>{vehicle.brand} {vehicle.model}</Text><Text style={s.hint}>{vehicle.year} · {vehicle.mileage_km.toLocaleString("ru-RU")} км{vehicle.vin?` · VIN ${vehicle.vin}`:""}</Text>
     {!isOwner&&<View style={s.panel}><View style={{flexDirection:"row",alignItems:"center",gap:12}}><PrivateImage url={customer.avatar_url} style={{width:48,height:48,borderRadius:24}} accessibilityLabel="Фото клиента"/><View style={{flex:1}}><Text style={s.cardTitle}>{customer.full_name}</Text><Text style={s.hint}>{customer.phone||customer.email}</Text></View></View><Text style={s.hint}>Аккаунт с {localDate(customer.registered_at)}</Text></View>}
     {vehicle.purchase_verified&&<Text style={[s.link,{color:"#187450"}]}>Покупка у Avtovozom подтверждена{vehicle.purchase_date?` · ${localDate(vehicle.purchase_date)}`:""}</Text>}
     <PrivateImage url={vehicle.photo_url} style={{width:"100%",aspectRatio:1.6,borderRadius:16}} accessibilityLabel="Фото автомобиля"/>
-    <Pressable accessibilityRole="button" disabled={busy} onPress={async()=>{try{setAsset(await selectPhoto())}catch{setError("Не удалось открыть фотографии")}}} style={{minHeight:44,justifyContent:"center",alignItems:"center"}}><Text style={s.link}>Изменить фото и выбрать область</Text></Pressable>
+    <Pressable accessibilityRole="button" disabled={busy || photoSelection.preparing} onPress={async()=>{try{setAsset(await photoSelection.pick())}catch{setError("Не удалось открыть фотографии")}}} style={{minHeight:44,justifyContent:"center",alignItems:"center"}}><Text style={s.link}>Изменить фото и выбрать область</Text></Pressable>
     <View style={{flexDirection:"row",flexWrap:"wrap",gap:8}}>{[["history","История"],["delivery","Доставка"],["services","Обращения"],["documents","Документы"],["mileage","Пробег"]].map(([key,label])=><Pressable key={key} accessibilityRole="tab" accessibilityState={{selected:section===key}} onPress={()=>setSection(key)} style={{paddingHorizontal:13,paddingVertical:12,borderRadius:12,backgroundColor:section===key?colors.accentSoft:"white",borderWidth:1,borderColor:section===key?colors.accentBorder:colors.border}}><Text style={[s.link,{color:section===key?"#0369a1":colors.muted}]}>{label}</Text></Pressable>)}</View>
     {section==="mileage"&&<View style={s.panel}><Text style={s.cardTitle}>Обновить пробег</Text><Text style={s.hint}>Сейчас {vehicle.mileage_km.toLocaleString("ru-RU")} км</Text><Input accessibilityLabel="Новый пробег" value={mileage} onChangeText={setMileage} keyboardType="number-pad" placeholder="Пробег, км"/><Button title="Сохранить пробег" loading={busy} onPress={()=>{const km=Number(mileage);if(!mileage||!Number.isInteger(km)||km<0){setError("Введите корректный пробег.");return}action(()=>garageApi.mileage(vehicleId,km))}}/></View>}
     {(section==="delivery")&&<>{order?<>

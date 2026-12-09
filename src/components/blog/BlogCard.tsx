@@ -1,6 +1,7 @@
 import { Image } from "expo-image";
 import React from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "../HapticPressable";
 
 import type { BlogPostCard } from "../../api/blogTypes";
 import { colors, radius, spacing } from "../../theme/colors";

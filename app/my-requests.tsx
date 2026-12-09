@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import React from "react";
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "../src/components/HapticPressable";
 
 import { api } from "../src/api/client";
 import type { DealerOffer } from "../src/api/types";

@@ -1,7 +1,8 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { router } from "expo-router";
 import React from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button, Screen } from "../src/components/ui";

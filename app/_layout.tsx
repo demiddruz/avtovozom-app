@@ -85,6 +85,7 @@ export default function RootLayout() {
                 headerTintColor: colors.headerText,
                 headerTitleStyle: { fontFamily: "Manrope_700Bold", color: colors.headerText },
                 headerShadowVisible: false,
+                headerTitleAlign: "center",
                 headerBackground: () => <View style={{ flex: 1, backgroundColor: colors.header }} />,
                 contentStyle: { backgroundColor: colors.bg },
               }}

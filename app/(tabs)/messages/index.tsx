@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "../../../src/components/HapticPressable";
 
 import { api } from "../../../src/api/client";
 import type { ChatListItem, ChatMessage } from "../../../src/api/types";

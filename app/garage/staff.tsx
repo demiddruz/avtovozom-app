@@ -1,5 +1,6 @@
 import React,{useEffect,useRef,useState} from "react";
-import {ActivityIndicator,KeyboardAvoidingView,Platform,Pressable,RefreshControl,ScrollView,Switch,Text,View} from "react-native";
+import { ActivityIndicator,KeyboardAvoidingView,Platform,RefreshControl,ScrollView,Switch,Text,View } from "react-native";
+import { Pressable } from "../../src/components/HapticPressable";
 import {router,useLocalSearchParams} from "expo-router";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
 import {useAuth} from "../../src/auth/AuthContext";

@@ -2,16 +2,14 @@ import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useRef, useState } from "react";
-import {
-  Dimensions,
+import { Dimensions,
   FlatList,
   NativeScrollEvent,
   NativeSyntheticEvent,
-  Pressable,
   StyleSheet,
   Text,
-  View,
-} from "react-native";
+  View } from "react-native";
+import { Pressable } from "./HapticPressable";
 
 import type { Car, CarPhoto } from "../api/types";
 import { formatRubShort, mediaSrc } from "../utils/format";

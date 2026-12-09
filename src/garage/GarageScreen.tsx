@@ -1,5 +1,6 @@
 import React,{useEffect,useState} from "react";
-import {ActivityIndicator,Image,Pressable,RefreshControl,ScrollView,StyleSheet,Text,View} from "react-native";
+import { ActivityIndicator,Image,RefreshControl,ScrollView,StyleSheet,Text,View } from "react-native";
+import { Pressable } from "../components/HapticPressable";
 import {useQuery} from "@tanstack/react-query";
 import {useIsFocused} from "@react-navigation/native";
 import {router} from "expo-router";
@@ -40,7 +41,7 @@ export default function GarageScreen(){
       query.isError&&auth.isAuthenticated?<View style={s.empty}><Text style={s.title}>Не удалось открыть гараж</Text><ErrorText>{query.error instanceof Error?query.error.message:"Проверьте соединение"}</ErrorText><Button title="Попробовать ещё раз" onPress={()=>{query.refetch()}}/><Button title="Открыть каталог" variant="secondary" onPress={()=>router.push("/(tabs)/catalog")}/></View>:
       !vehicle?<>
         <Image source={require("../../assets/images/garage-welcome.jpg")} style={s.welcomePhoto}/><Text style={s.welcomeTitle}>Ваша машина.{"\n"}Всё под рукой.</Text><Text style={s.sub}>Следите за покупкой или добавьте автомобиль, который уже у вас.</Text>
-        <Pressable accessibilityRole="button" style={[s.choice,{backgroundColor:"#f0f9ff",borderColor:"#c8e8f9"}]} onPress={()=>router.push("/(tabs)/catalog")}><View style={s.choiceArt}><FontAwesome name="truck" size={28} color="#0369a1"/></View><View style={{flex:1}}><Text style={s.choiceTitle}>Заказываю автомобиль</Text><Text style={s.choiceSub}>Каталог, расчёт и общение{"\n"}с менеджером</Text></View><Text style={s.chevron}>›</Text></Pressable>
+        <Pressable accessibilityRole="button" style={[s.choice,{backgroundColor:"#f0f9ff",borderColor:"#c8e8f9"}]} onPress={()=>router.push("/(tabs)/catalog")}><View style={s.choiceArt}><NavigationIcon name="order-car" size={43} plain/></View><View style={{flex:1}}><Text style={s.choiceTitle}>Заказываю автомобиль</Text><Text style={s.choiceSub}>Каталог, расчёт и общение{"\n"}с менеджером</Text></View><Text style={s.chevron}>›</Text></Pressable>
         <Pressable accessibilityRole="button" style={s.choice} onPress={add}><View style={s.choiceArt}><NavigationIcon name="key" size={43} plain/></View><View style={{flex:1}}><Text style={s.choiceTitle}>У меня уже есть машина</Text><Text style={s.choiceSub}>Запчасти, обслуживание{"\n"}и история автомобиля</Text></View><Text style={s.chevron}>›</Text></Pressable>
         <View style={s.benefit}><FontAwesome name="shield" size={15} color="#0369a1"/><Text style={s.small}>Документы и история привязаны к аккаунту</Text></View><View style={s.benefit}><NavigationIcon name="chat" size={15} plain/><Text style={s.small}>Менеджер рядом на каждом этапе</Text></View>
       </>:<>
