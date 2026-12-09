@@ -207,7 +207,7 @@ export default function CatalogScreen() {
     const msg = carsQuery.error instanceof Error ? carsQuery.error.message : "Ошибка загрузки";
     return (
       <Screen style={styles.errorBox}>
-        <EmptyState title="Не удалось загрузить каталог" subtitle={`API: ${getApiBase()}`} />
+        <EmptyState title="Не удалось загрузить каталог" />
         <ErrorText>{msg}</ErrorText>
         <Button title="Повторить" onPress={() => carsQuery.refetch()} />
       </Screen>

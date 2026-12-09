@@ -367,6 +367,8 @@ const styles = StyleSheet.create({
   priceInputs: { flexDirection: "row", gap: 8 },
   priceField: {
     flex: 1,
+    minWidth: 0,
+    width: 0,
     minHeight: 56,
     fontSize: 17,
     borderRadius: 14,
