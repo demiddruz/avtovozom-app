@@ -24,16 +24,17 @@ type Attachment={uri:string;name:string;mimeType:string;image?:boolean};
 export default function ChatThreadScreen() {
   const {id}=useLocalSearchParams<{id:string}>(),chatId=Number(id),auth=useAuth();
   const [messages,setMessages]=useState<ChatMessage[]>([]),[text,setText]=useState("");
-  const [busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState("");
+  const [busy,setBusy]=useState(false),[preparing,setPreparing]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(""),[loadError,setLoadError]=useState("");
   const [attachment,setAttachment]=useState<Attachment|null>(null),[viewer,setViewer]=useState<{uri:string;headers:Record<string,string>}|null>(null);
-  const list=useRef<FlatList<ChatMessage>>(null),nearBottom=useRef(true),sending=useRef(false),picking=useRef(false);
-  useEffect(()=>{setMessages([]);setText("");setAttachment(null);setLoading(true);setError("");setViewer(null)},[chatId,auth.me?.id]);
+  const list=useRef<FlatList<ChatMessage>>(null),nearBottom=useRef(true),sending=useRef(false),picking=useRef(false),revision=useRef(0);
+  useEffect(()=>{setMessages([]);setText("");setAttachment(null);setLoading(true);setError("");setLoadError("");setViewer(null);revision.current++},[chatId,auth.me?.id]);
   useFocusEffect(useCallback(()=>{
     let active=true,timer:ReturnType<typeof setTimeout>;
     async function refresh(){
       if(AppState.currentState==="active"&&!auth.locked){
-        try{const rows=await api.getMessages(chatId);if(active)setMessages(prev=>{const map=new Map(prev.map(m=>[m.id,m]));rows.forEach(m=>map.set(m.id,m));return [...map.values()].sort((a,b)=>a.id-b.id)})}
-        catch(e){if(active)setError(e instanceof Error?e.message:"Не удалось загрузить сообщения")}
+        const before=revision.current;
+        try{const rows=await api.getMessages(chatId);if(active){if(before===revision.current)setMessages(rows);setLoadError("")}}
+        catch(e){if(active)setLoadError(e instanceof Error?e.message:"Не удалось загрузить сообщения")}
         finally{if(active)setLoading(false)}
       }
       if(active)timer=setTimeout(refresh,5000);
@@ -42,13 +43,13 @@ export default function ChatThreadScreen() {
   },[chatId,auth.locked,auth.me?.id]));
   async function send(){
     if(sending.current||(!text.trim()&&!attachment))return;
-    sending.current=true;setBusy(true);setError("");
+    sending.current=true;revision.current++;setBusy(true);setError("");
     try{
       const fd=new FormData();fd.append("text",text.trim());
       if(attachment)fd.append("file",{uri:attachment.uri,name:attachment.name,type:attachment.mimeType} as unknown as Blob);
       const msg=await api.sendMessage(chatId,fd);setMessages(prev=>[...prev.filter(m=>m.id!==msg.id),msg].sort((a,b)=>a.id-b.id));setText("");setAttachment(null);nearBottom.current=true;feedback("success");
     }catch(e){setError(e instanceof Error?e.message:"Сообщение не отправлено. Попробуйте ещё раз.");feedback("error")}
-    finally{sending.current=false;setBusy(false)}
+    finally{revision.current++;sending.current=false;setBusy(false)}
   }
   async function choose(kind:"photo"|"camera"|"file"){
     if(picking.current||sending.current)return;picking.current=true;setPreparing(true);setError("");
@@ -92,7 +93,7 @@ export default function ChatThreadScreen() {
       const mine=item.sender_user_id===auth.me?.id,photo=/\.(jpe?g|png|webp|heic)$/i.test(item.attachment_original_name??"");
       return <View style={[s.bubble,mine?s.mine:s.theirs]}>{item.text&&<Text style={[s.message,mine&&{color:"white"}]}>{item.text}</Text>}{item.attachment_url&&<Pressable onPress={()=>openAttachment(item)} accessibilityRole="button" accessibilityLabel="Открыть вложение">{photo&&<PrivateImage url={item.attachment_url} accessibilityLabel="Фото в сообщении" style={{width:220,height:165,borderRadius:10,marginTop:6}}/>}<Text style={[s.filename,mine&&{color:"#d7f0ff"}]}>{item.attachment_original_name??"Вложение"} ↗</Text></Pressable>}</View>;
     }} ListEmptyComponent={loading?<ActivityIndicator color={colors.accentCta} style={{marginTop:40}}/>:<Text style={s.empty}>Напишите первое сообщение</Text>}/>
-    {Boolean(error)&&<Text accessibilityLiveRegion="polite" style={s.error}>{error}</Text>}
+    {Boolean(error||loadError)&&<Text accessibilityLiveRegion="polite" style={s.error}>{error||loadError}</Text>}
     <PhotoPreparation visible={preparing}/>
     {attachment&&<View style={s.preview}>{attachment.image&&<Image source={{uri:attachment.uri}} style={{width:56,height:56,borderRadius:9}}/>}<Text style={{flex:1,color:colors.ink}} numberOfLines={2}>{attachment.name}</Text><Pressable disabled={busy} onPress={()=>setAttachment(null)} style={s.tool} accessibilityLabel="Убрать вложение"><Text style={{fontSize:22,color:colors.muted}}>×</Text></Pressable></View>}
     {busy&&<Text style={s.status}>Отправляем{attachment?" вложение":" сообщение"}…</Text>}

@@ -6,7 +6,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   slug: "avtovozom-app",
   version: "1.0.0",
   orientation: "portrait",
-  icon: "./assets/images/icon-winter-2026.png",
+  icon: "./assets/images/icon-winter-2026-v3.png",
   scheme: "avtovozom",
   userInterfaceStyle: "light",
   newArchEnabled: true,
