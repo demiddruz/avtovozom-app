@@ -16,7 +16,7 @@ export default function TabLayout(){
     <Tabs.Screen name="favorites" options={{title:"Избранное",tabBarIcon:icon("favorites")}}/>
     <Tabs.Screen name="profile" options={{title:"Профиль",headerShown:false,tabBarIcon:icon("profile")}}/>
     <Tabs.Screen name="blog" options={{href:null,title:"Блог"}}/>
-    <Tabs.Screen name="messages/[id]" options={{href:null}}/>
+    <Tabs.Screen name="messages/[id]" options={{href:null,title:"Переписка",headerShown:false,tabBarHideOnKeyboard:true}}/>
     <Tabs.Screen name="messages/guest" options={{href:null,title:"Чат"}}/>
     <Tabs.Screen name="login" options={{href:null,title:"Вход",headerShown:false}}/>
   </Tabs>;

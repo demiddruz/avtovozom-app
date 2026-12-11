@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     appleTeamId: "RQ8WGC785X",
     supportsTablet: true,
-    buildNumber: "2",
+    buildNumber: "3",
     bundleIdentifier: "com.avtovozom.app",
     entitlements: { "aps-environment": process.env.AVTOVOZOM_APNS_MODE === "development" ? "development" : "production" },
     associatedDomains: ["applinks:avtovozom.com"],

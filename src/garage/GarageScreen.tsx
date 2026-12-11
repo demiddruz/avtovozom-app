@@ -15,6 +15,8 @@ import {NavigationIcon} from "../components/NavigationIcon";
 import {Button,ErrorText} from "../components/ui";
 import {colors} from "../theme/colors";
 import {formatRub} from "../utils/format";
+import {LinearGradient} from "expo-linear-gradient";
+import {GarageWelcome} from "./GarageWelcome";
 import {careTitles,initials,localDate,Row} from "./shared";
 
 export default function GarageScreen(){
@@ -34,17 +36,13 @@ export default function GarageScreen(){
   const name=auth.me?.full_name||auth.me?.display_name||"Профиль";
   if(auth.loading)return <View style={s.loading}><ActivityIndicator color={colors.accent}/></View>;
   return <View style={s.page}>
-    <View style={[s.header,{paddingTop:insets.top+10}]}><AppLogo/><Pressable accessibilityRole="button" accessibilityLabel="Профиль" onPress={()=>router.push("/(tabs)/profile")} style={s.avatar}>{query.data?.avatar_url?<PrivateImage url={query.data.avatar_url} style={s.avatarImage} accessibilityLabel="Фото профиля"/>:<Text style={s.avatarText}>{initials(name)}</Text>}</Pressable></View>
+    {!vehicle&&<LinearGradient pointerEvents="none" colors={["#eaf7ff","#f6faff","#f1f5f9"]} style={StyleSheet.absoluteFill}/>}
+    <View style={[s.header,{paddingTop:insets.top+10,backgroundColor:vehicle?"white":"transparent"}]}><AppLogo original/><Pressable accessibilityRole="button" accessibilityLabel="Профиль" onPress={()=>router.push("/(tabs)/profile")} style={s.avatar}>{query.data?.avatar_url?<PrivateImage url={query.data.avatar_url} style={s.avatarImage} accessibilityLabel="Фото профиля"/>:<Text style={s.avatarText}>{initials(name)}</Text>}</Pressable></View>
     <ScrollView contentContainerStyle={s.content} refreshControl={auth.isAuthenticated?<RefreshControl refreshing={query.isRefetching} onRefresh={()=>{query.refetch();if(vehicle)details.refetch()}}/>:undefined}>
       {auth.locked?<View style={s.empty}><Text style={s.title}>Разблокируйте гараж</Text><Text style={s.sub}>Здесь ваши автомобили, документы и обращения.</Text><Button title="Face ID / Touch ID" onPress={()=>{auth.unlock()}}/></View>:
       query.isPending&&auth.isAuthenticated?<ActivityIndicator color={colors.accent} style={{marginTop:60}}/>:
       query.isError&&auth.isAuthenticated?<View style={s.empty}><Text style={s.title}>Не удалось открыть гараж</Text><ErrorText>{query.error instanceof Error?query.error.message:"Проверьте соединение"}</ErrorText><Button title="Попробовать ещё раз" onPress={()=>{query.refetch()}}/><Button title="Открыть каталог" variant="secondary" onPress={()=>router.push("/(tabs)/catalog")}/></View>:
-      !vehicle?<>
-        <Image source={require("../../assets/images/garage-welcome.jpg")} style={s.welcomePhoto}/><Text style={s.welcomeTitle}>Ваша машина.{"\n"}Всё под рукой.</Text><Text style={s.sub}>Следите за покупкой или добавьте автомобиль, который уже у вас.</Text>
-        <Pressable accessibilityRole="button" style={[s.choice,{backgroundColor:"#f0f9ff",borderColor:"#c8e8f9"}]} onPress={()=>router.push("/(tabs)/catalog")}><View style={s.choiceArt}><NavigationIcon name="order-car" size={43} plain/></View><View style={{flex:1}}><Text style={s.choiceTitle}>Заказываю автомобиль</Text><Text style={s.choiceSub}>Каталог, расчёт и общение{"\n"}с менеджером</Text></View><Text style={s.chevron}>›</Text></Pressable>
-        <Pressable accessibilityRole="button" style={s.choice} onPress={add}><View style={s.choiceArt}><NavigationIcon name="key" size={43} plain/></View><View style={{flex:1}}><Text style={s.choiceTitle}>У меня уже есть машина</Text><Text style={s.choiceSub}>Запчасти, обслуживание{"\n"}и история автомобиля</Text></View><Text style={s.chevron}>›</Text></Pressable>
-        <View style={s.benefit}><FontAwesome name="shield" size={15} color="#0369a1"/><Text style={s.small}>Документы и история привязаны к аккаунту</Text></View><View style={s.benefit}><NavigationIcon name="chat" size={15} plain/><Text style={s.small}>Менеджер рядом на каждом этапе</Text></View>
-      </>:<>
+      !vehicle?<GarageWelcome onOrder={()=>router.push("/(tabs)/catalog")} onAdd={add} onRequests={()=>router.push(auth.isAuthenticated?"/my-requests":"/auth/login")} onManager={()=>router.push(auth.isAuthenticated?"/(tabs)/messages":"/(tabs)/messages/guest")} requestCount={requests.data?.length}/>:<>
         <View style={s.heading}><View><Text style={s.title}>{vehicle.order&&!vehicle.order.delivered?"Моя машина":"Мой гараж"}</Text><Text style={s.small}>{vehicle.order&&!vehicle.order.delivered?`Заказ ${vehicle.order.code}`:"Машина уже с вами"}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Добавить автомобиль" onPress={add} style={s.plus}><Text style={s.plusText}>+</Text></Pressable></View>
         {query.data!.vehicles.length>1&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{query.data!.vehicles.map(v=><Pressable key={v.id} onPress={()=>setSelected(v.id)} style={[s.carChip,v.id===vehicle.id&&{backgroundColor:colors.accentSoft,borderColor:colors.accentBorder}]}><Text style={s.choiceTitle}>{v.brand} {v.model}</Text></Pressable>)}</ScrollView>}
         <Pressable accessibilityRole="button" accessibilityLabel="Фото и данные автомобиля" onPress={()=>openVehicle("photos")}><PrivateImage url={vehicle.photo_url} style={s.carPhoto} accessibilityLabel={`${vehicle.brand} ${vehicle.model}`}/></Pressable>
@@ -56,7 +54,7 @@ export default function GarageScreen(){
         <Pressable accessibilityRole="button" onPress={()=>vehicle.purchase_verified?service("support"):checking?router.push(`/(tabs)/messages/${checking.chat_id}`):service("purchase_verification")} style={[s.priority,vehicle.purchase_verified&&{backgroundColor:colors.accentSoft,borderColor:colors.accentBorder}]}><NavigationIcon name="chat" size={29} plain/><View style={{flex:1}}><Text style={s.choiceTitle}>{vehicle.purchase_verified?"Приоритетное обслуживание":checking?"Проверяем покупку":"Покупали автомобиль у нас?"}</Text><Text style={s.choiceSub}>{vehicle.purchase_verified?"Чат по вашей машине. Менеджер сразу увидит её историю.":checking?"Откройте переписку с менеджером":"Подтвердите покупку и подключите приоритетное обслуживание"}</Text></View><Text style={s.chevron}>›</Text></Pressable>
         <Text style={s.section}>История автомобиля</Text><Row title="Документы и обслуживание" subtitle="Договор, осмотры, чеки и ваши записи" icon={<FontAwesome name="file-text-o" size={19} color="#0369a1"/>} onPress={()=>openVehicle("history")}/><Row title="Мои обращения" subtitle="Ответы и предложения по машине" icon={<NavigationIcon name="chat" size={20} plain/>} onPress={()=>openVehicle("services")}/>
       </>}
-      {auth.isAuthenticated&&!auth.locked&&<Row title={requests.data?`Заявки на автомобиль · ${requests.data.length}`:"Заявки на автомобиль"} subtitle="Расчёты, предложения и переписка с менеджером" icon={<FontAwesome name="file-text-o" size={19} color="#0369a1"/>} onPress={()=>router.push("/my-requests")}/>}
+      {Boolean(vehicle)&&auth.isAuthenticated&&!auth.locked&&<Row title={requests.data?`Заявки на автомобиль · ${requests.data.length}`:"Заявки на автомобиль"} subtitle="Расчёты, предложения и переписка с менеджером" icon={<FontAwesome name="file-text-o" size={19} color="#0369a1"/>} onPress={()=>router.push("/my-requests")}/>}
     </ScrollView>
   </View>;
 }

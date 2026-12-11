@@ -1,4 +1,5 @@
 import { BrandMark } from "./BrandMark";
+import { OriginalBrandMark } from "./OriginalBrandMark";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -8,9 +9,10 @@ type Props = {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
   dark?: boolean;
+  original?: boolean;
 };
 
-export function AppLogo({ size = "md", showTagline = false, dark = false }: Props) {
+export function AppLogo({ size = "md", showTagline = false, dark = false, original = false }: Props) {
   const logoSize = size === "lg" ? 48 : size === "sm" ? 28 : 36;
   const titleSize = size === "lg" ? 24 : size === "sm" ? 17 : 20;
   const textColor = dark ? colors.textOnDark : colors.text;
@@ -18,7 +20,7 @@ export function AppLogo({ size = "md", showTagline = false, dark = false }: Prop
 
   return (
     <View style={styles.wrap}>
-      <BrandMark size={logoSize} light={dark} />
+      {original ? <OriginalBrandMark size={logoSize} color={dark ? "#e0f2fe" : "#0369a1"}/> : <BrandMark size={logoSize} light={dark} />}
       <View>
         <Text style={[styles.title, { fontSize: titleSize, color: textColor }]}>avtovozom</Text>
         {showTagline ? (
