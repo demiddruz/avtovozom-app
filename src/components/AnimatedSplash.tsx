@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { OriginalBrandMark } from "./OriginalBrandMark";
@@ -9,26 +9,30 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
   const x = useSharedValue(reduced ? 0 : -(width / 2 + 160));
   const word = useSharedValue(reduced ? 1 : 0);
   const opacity = useSharedValue(1);
+  const [artworkReady, setArtworkReady] = useState(false);
+  const [driving, setDriving] = useState(false);
   const started = useRef(Date.now());
   useEffect(() => {
+    if (!ready || !artworkReady) return;
     started.current = Date.now();
+    setDriving(true);
     const ease = Easing.bezier(.18, .78, .25, 1);
     x.value = withTiming(0, { duration: reduced ? 0 : 1150, easing: ease, reduceMotion: ReduceMotion.System });
     word.value = withDelay(reduced ? 0 : 850, withTiming(1, { duration: reduced ? 0 : 330, easing: ease, reduceMotion: ReduceMotion.System }));
     return reduced ? undefined : startDriveHaptics();
-  }, [reduced, word, x]);
+  }, [ready, artworkReady, reduced, word, x]);
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || !driving) return;
     const timer = setTimeout(() => {
       opacity.value = withTiming(0, { duration: reduced ? 150 : 560, easing: Easing.bezier(.32, .72, 0, 1), reduceMotion: reduced ? ReduceMotion.Never : ReduceMotion.System }, done => { if (done) runOnJS(onFinish)(); });
     }, Math.max(0, (reduced ? 150 : 1400) - (Date.now() - started.current)));
     return () => clearTimeout(timer);
-  }, [ready, reduced, opacity, onFinish]);
+  }, [ready, driving, reduced, opacity, onFinish]);
   const truckStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const wordStyle = useAnimatedStyle(() => ({ opacity: word.value, transform: [{ translateY: (1 - word.value) * 6 }] }));
   const overlay = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return <Animated.View style={[s.overlay, overlay]} accessibilityLabel="Avtovozom запускается">
-    <View style={s.content}><Animated.View style={truckStyle}><OriginalBrandMark size={152}/></Animated.View>
+    <View style={s.content}><Animated.View style={truckStyle}><OriginalBrandMark size={152} onReady={()=>setArtworkReady(true)}/></Animated.View>
       <Animated.Text style={[s.word, wordStyle]}>avtovozom</Animated.Text>
       <Animated.Text style={[s.caption, wordStyle]}>Ваш автомобиль. Уже в пути.</Animated.Text>
     </View>
