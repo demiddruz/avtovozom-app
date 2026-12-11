@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { StyleSheet, View, useWindowDimensions } from "react-native";
 import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import { colors } from "../theme/colors";
 import { OriginalBrandMark } from "./OriginalBrandMark";
 import { startDriveHaptics } from "../utils/driveHaptics";
 export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: () => void }) {
@@ -38,4 +39,4 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
     </View>
   </Animated.View>;
 }
-const s = StyleSheet.create({ overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#f3fbff", alignItems: "center", justifyContent: "center", zIndex: 9999 }, content: { alignItems: "center", gap: 14 }, word: { alignSelf:"stretch",textAlign:"center",lineHeight:44,fontSize: 32, fontFamily: "Manrope_800ExtraBold", letterSpacing: -1, color: "#123d62" }, caption: { alignSelf:"stretch",textAlign:"center",lineHeight:20,fontSize: 13, color: "#487591" } });
+const s = StyleSheet.create({ overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: colors.bg, alignItems: "center", justifyContent: "center", zIndex: 9999 }, content: { alignItems: "center", gap: 14 }, word: { alignSelf:"stretch",textAlign:"center",lineHeight:44,fontSize: 32, fontFamily: "Manrope_800ExtraBold", letterSpacing: -1, color: colors.ink }, caption: { alignSelf:"stretch",textAlign:"center",lineHeight:20,fontSize: 13, color: colors.muted } });

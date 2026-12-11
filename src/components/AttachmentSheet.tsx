@@ -52,7 +52,7 @@ export function AttachmentSheet({ visible, onClose, onSelect }: { visible: boole
   }, [visible, dismiss, drag, progress]);
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - progress.value) * (sheetHeight.value + 24) + drag.value }] }));
-  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value * .34 }));
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.value }));
   const pan = Gesture.Pan().activeOffsetY(8).onUpdate(event => { drag.value = Math.max(0, event.translationY); }).onEnd(event => {
     if (event.translationY > 80 || event.velocityY > 700) runOnJS(dismiss)();
     else drag.value = withSpring(0, { duration: 400, dampingRatio: .8, velocity: event.velocityY, overshootClamping: true, reduceMotion: ReduceMotion.System });
@@ -74,9 +74,9 @@ export function AttachmentSheet({ visible, onClose, onSelect }: { visible: boole
         </GestureDetector>
         <ScrollView bounces={false} contentContainerStyle={s.options}>
           {choices.map((choice, index) => <Pressable key={choice.kind} accessibilityRole="button" accessibilityLabel={choice.title} onPress={() => { if (closing.current) return; pending.current = choice.kind; dismiss(); }} style={({ pressed }) => [s.option, index === 0 && s.firstOption, pressed && s.pressed]}>
-            <View style={[s.icon, index === 0 && s.firstIcon]}><InterfaceIcon name={choice.icon} size={25} color={index === 0 ? "white" : colors.accentCta}/></View>
+            <View style={[s.icon, index === 0 && s.firstIcon]}><InterfaceIcon name={choice.icon} size={25} color={index === 0 ? colors.surface : colors.accentCta}/></View>
             <View style={s.optionBody}><Text style={s.optionTitle}>{choice.title}</Text><Text style={s.optionSubtitle}>{choice.subtitle}</Text></View>
-            <InterfaceIcon name="chevron" size={18} color="#7793a5"/>
+            <InterfaceIcon name="chevron" size={18} color={colors.muted}/>
           </Pressable>)}
         </ScrollView>
       </Animated.View>
@@ -85,11 +85,11 @@ export function AttachmentSheet({ visible, onClose, onSelect }: { visible: boole
 }
 
 const s = StyleSheet.create({
-  root: { flex: 1, justifyContent: "flex-end" }, shade: { backgroundColor: "#17394d" },
-  sheet: { backgroundColor: "#fbfdff", borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, shadowColor: "#123c54", shadowOpacity: .12, shadowRadius: 28, shadowOffset: { width: 0, height: -8 }, elevation: 16 },
-  heading: { paddingBottom: 22 }, handle: { width: 36, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: "#c9d9e3", marginTop: 10, marginBottom: 21 },
+  root: { flex: 1, justifyContent: "flex-end" }, shade: { backgroundColor: colors.overlay },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingHorizontal: 20, shadowColor: colors.ink, shadowOpacity: .12, shadowRadius: 28, shadowOffset: { width: 0, height: -8 }, elevation: 16 },
+  heading: { paddingBottom: 22 }, handle: { width: 36, height: 4, borderRadius: 2, alignSelf: "center", backgroundColor: colors.borderStrong, marginTop: 10, marginBottom: 21 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 10 }, titleWrap: { flex: 1, gap: 6 }, title: { fontFamily: "Manrope_800ExtraBold", fontSize: 21, letterSpacing: -.5, color: colors.ink }, subtitle: { fontFamily: "Manrope_400Regular", fontSize: 13, lineHeight: 19, color: colors.muted },
-  close: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: "#eef4f8" },
-  options: { gap: 9, paddingBottom: 12 }, option: { flexDirection: "row", alignItems: "center", gap: 13, padding: 14, minHeight: 85, borderRadius: 20, backgroundColor: "#f0f5f9" }, firstOption: { backgroundColor: "#e7f5ff" },
-  icon: { width: 48, height: 48, borderRadius: 16, backgroundColor: "#e0eff8", alignItems: "center", justifyContent: "center" }, firstIcon: { backgroundColor: colors.accentCta }, optionBody: { flex: 1, gap: 4 }, optionTitle: { fontFamily: "Manrope_700Bold", fontSize: 15, lineHeight: 21, color: colors.ink }, optionSubtitle: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 18, color: colors.muted }, pressed: { opacity: .7, transform: [{ scale: .985 }] },
+  close: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", backgroundColor: colors.bg },
+  options: { gap: 9, paddingBottom: 12 }, option: { flexDirection: "row", alignItems: "center", gap: 13, padding: 14, minHeight: 85, borderRadius: 20, backgroundColor: colors.surfaceElevated }, firstOption: { backgroundColor: colors.accentSoft },
+  icon: { width: 48, height: 48, borderRadius: 16, backgroundColor: colors.accentSoft, alignItems: "center", justifyContent: "center" }, firstIcon: { backgroundColor: colors.accentCta }, optionBody: { flex: 1, gap: 4 }, optionTitle: { fontFamily: "Manrope_700Bold", fontSize: 15, lineHeight: 21, color: colors.ink }, optionSubtitle: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 18, color: colors.muted }, pressed: { opacity: .7, transform: [{ scale: .985 }] },
 });

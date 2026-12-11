@@ -1,4 +1,5 @@
 import React from "react";
+import { colors } from "../theme/colors";
 import Svg, { Circle, Path, Rect, SvgProps } from "react-native-svg";
 
 export type AvtovozomIconName = "garage" | "order-car" | "owned-car" | "chat" | "catalog" | "favorites" | "profile";
@@ -9,7 +10,7 @@ export type AvtovozomIconProps = Omit<SvgProps, "name" | "width" | "height" | "v
   variant?: "outline" | "duotone";
 };
 
-export function AvtovozomIcon({ name, size, color = "#0369A1", variant = "outline", ...svgProps }: AvtovozomIconProps) {
+export function AvtovozomIcon({ name, size, color = colors.accent, variant = "outline", ...svgProps }: AvtovozomIconProps) {
   const isCard = name === "order-car" || name === "owned-car";
   const extent = size ?? (isCard ? 40 : 25);
   return <Svg width={extent} height={extent} viewBox={isCard ? "0 0 32 32" : "0 0 24 24"}

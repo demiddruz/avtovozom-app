@@ -16,6 +16,6 @@ export function InterfaceIcon({ name, size = 24, color = colors.accentCta }: { n
     {name === "chevron" && <Path d="m9 6 6 6-6 6"/>}
     {name === "send" && <Path d="M12 19V5m-6 6 6-6 6 6"/>}
     {name === "headset" && <><Path d="M4 12V10a8 8 0 0 1 16 0v6a4 4 0 0 1-4 4h-2"/><Rect x={3} y={10} width={4} height={7} rx={2}/><Rect x={17} y={10} width={4} height={7} rx={2}/><Path d="M11 20h3"/></>}
-    {name === "pin" && <><Path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 0 1 14 0Z" fill={color}/><Circle cx={12} cy={9} r={2.3} fill="white" stroke="white"/></>}
+    {name === "pin" && <><Path d="M19 9c0 5-7 12-7 12S5 14 5 9a7 7 0 0 1 14 0Z" fill={color}/><Circle cx={12} cy={9} r={2.3} fill={colors.surface} stroke={colors.surface}/></>}
   </Svg>;
 }

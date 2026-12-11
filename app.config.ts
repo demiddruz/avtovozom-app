@@ -12,7 +12,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   newArchEnabled: true,
   splash: {
     resizeMode: "contain",
-    backgroundColor: "#f3fbff",
+    backgroundColor: "#f1f5f9",
   },
   ios: {
     appleTeamId: "RQ8WGC785X",
@@ -54,7 +54,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     "./plugins/withXcodeFmtCompat",
-    ["expo-splash-screen", { backgroundColor: "#f3fbff" }],
+    ["expo-splash-screen", { backgroundColor: "#f1f5f9" }],
     "expo-router",
     "expo-asset",
     [
