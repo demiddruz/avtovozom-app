@@ -32,10 +32,10 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
   const wordStyle = useAnimatedStyle(() => ({ opacity: word.value, transform: [{ translateY: (1 - word.value) * 6 }] }));
   const overlay = useAnimatedStyle(() => ({ opacity: opacity.value }));
   return <Animated.View style={[s.overlay, overlay]} accessibilityLabel="Avtovozom запускается">
-    <View style={s.content}><Animated.View style={truckStyle}><OriginalBrandMark size={152} onReady={()=>setArtworkReady(true)}/></Animated.View>
-      <Animated.Text style={[s.word, wordStyle]}>avtovozom</Animated.Text>
-      <Animated.Text style={[s.caption, wordStyle]}>Ваш автомобиль. Уже в пути.</Animated.Text>
+    <View style={[s.content,{width:Math.min(width-48,440)}]}><Animated.View style={truckStyle}><OriginalBrandMark size={152} onReady={()=>setArtworkReady(true)}/></Animated.View>
+      {ready&&<><Animated.Text style={[s.word, wordStyle]}>avtovozom</Animated.Text>
+      <Animated.Text style={[s.caption, wordStyle]}>Ваш автомобиль. Уже в пути.</Animated.Text></>}
     </View>
   </Animated.View>;
 }
-const s = StyleSheet.create({ overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#f3fbff", alignItems: "center", justifyContent: "center", zIndex: 9999 }, content: { alignItems: "center", gap: 14 }, word: { fontSize: 32, fontFamily: "Manrope_800ExtraBold", letterSpacing: -1, color: "#123d62" }, caption: { fontSize: 13, color: "#487591" } });
+const s = StyleSheet.create({ overlay: { ...StyleSheet.absoluteFillObject, backgroundColor: "#f3fbff", alignItems: "center", justifyContent: "center", zIndex: 9999 }, content: { alignItems: "center", gap: 14 }, word: { alignSelf:"stretch",textAlign:"center",lineHeight:44,fontSize: 32, fontFamily: "Manrope_800ExtraBold", letterSpacing: -1, color: "#123d62" }, caption: { alignSelf:"stretch",textAlign:"center",lineHeight:20,fontSize: 13, color: "#487591" } });
