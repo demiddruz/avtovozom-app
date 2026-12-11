@@ -34,7 +34,7 @@ export default function GarageScreen(){
   const openVehicle=(section="history")=>vehicle&&router.push({pathname:"/garage/vehicle/[id]",params:{id:vehicle.id,section}});
   const name=auth.me?.full_name||auth.me?.display_name||"Профиль";
   if(auth.loading)return <View style={s.loading}><ActivityIndicator color={colors.accent}/></View>;
-  return <View style={s.page}>
+  return <View style={[s.page,!vehicle&&{backgroundColor:colors.surface}]}>
     <View style={[s.header,{paddingTop:insets.top+10,backgroundColor:colors.surface}]}><AppLogo original/><Pressable accessibilityRole="button" accessibilityLabel="Профиль" onPress={()=>router.push("/(tabs)/profile")} style={s.avatar}>{query.data?.avatar_url?<PrivateImage url={query.data.avatar_url} style={s.avatarImage} accessibilityLabel="Фото профиля"/>:<Text style={s.avatarText}>{initials(name)}</Text>}</Pressable></View>
     <ScrollView contentContainerStyle={[s.content,!vehicle&&{paddingTop:10,paddingBottom:20}]} refreshControl={auth.isAuthenticated?<RefreshControl refreshing={query.isRefetching} onRefresh={()=>{query.refetch();if(vehicle)details.refetch()}}/>:undefined}>
       {auth.locked?<View style={s.empty}><Text style={s.title}>Разблокируйте гараж</Text><Text style={s.sub}>Здесь ваши автомобили, документы и обращения.</Text><Button title="Face ID / Touch ID" onPress={()=>{auth.unlock()}}/></View>:
