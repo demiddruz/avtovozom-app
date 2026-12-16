@@ -1,11 +1,29 @@
 import React from "react";
-import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable } from "../components/HapticPressable";
 import { InterfaceIcon } from "../components/InterfaceIcon";
 import { colors } from "../theme/colors";
 
-type Props = { onOrder: () => void; onAdd: () => void; onRequests: () => void; onManager: () => void; requestCount?: number };
+type Retry = { busy: boolean; onRetry: () => void };
+type Props = { onOrder: () => void; onAdd: () => void; onRequests: () => void; onManager: () => void; requestCount?: number; retry?: Retry };
+
+export function GarageRetry({ busy, onRetry, cached = false }: Retry & { cached?: boolean }) {
+  const message = cached ? "Показаны последние загруженные данные" : "Не удалось загрузить ваши машины";
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={message + ". Обновить"}
+      accessibilityState={{ busy, disabled: busy }} disabled={busy} onPress={onRetry}
+      style={({ pressed }) => [s.retry, pressed && s.pressed]}>
+      <View style={s.retryIcon}>
+        {busy ? <ActivityIndicator color={colors.accentHover}/> : <InterfaceIcon name="reset" size={22} color={colors.accentHover}/>}
+      </View>
+      <View style={s.body}>
+        <Text style={s.retryText}>{message}</Text>
+        <Text style={s.retryLink}>{busy ? "Обновляем…" : "Попробовать ещё раз"}</Text>
+      </View>
+    </Pressable>
+  );
+}
 
 function Action({ own, onPress }: { own?: boolean; onPress: () => void }) {
   const { width } = useWindowDimensions();
@@ -40,7 +58,7 @@ function Shortcut({title,onPress,count,chat}:{title:string;onPress:()=>void;coun
 }
 
 /** Only the welcome screen uses illustrative photography. A saved vehicle uses its own photo. */
-export function GarageWelcome({ onOrder, onAdd, onRequests, onManager, requestCount }: Props) {
+export function GarageWelcome({ onOrder, onAdd, onRequests, onManager, requestCount, retry }: Props) {
   const { width } = useWindowDimensions();
   return <View style={s.wrap}>
     <Text accessibilityRole="header" style={s.title}>Гараж</Text>
@@ -50,7 +68,7 @@ export function GarageWelcome({ onOrder, onAdd, onRequests, onManager, requestCo
     </View>
     <View style={s.actions}>
       <Action onPress={onOrder}/>
-      <Action onPress={onAdd} own/>
+      {retry ? <GarageRetry {...retry} /> : <Action onPress={onAdd} own/>}
     </View>
     <View style={s.shortcuts}>
       <Shortcut title="Мои заявки" count={requestCount} onPress={onRequests}/>
@@ -60,6 +78,10 @@ export function GarageWelcome({ onOrder, onAdd, onRequests, onManager, requestCo
   </View>;
 }
 const s = StyleSheet.create({
+  retry:{borderRadius:22,minHeight:88,paddingVertical:14,paddingHorizontal:16,flexDirection:"row",alignItems:"center",gap:13,backgroundColor:colors.accentSoft},
+  retryIcon:{width:40,height:40,borderRadius:20,backgroundColor:colors.surface,alignItems:"center",justifyContent:"center"},
+  retryText:{fontFamily:"Manrope_700Bold",fontSize:15,lineHeight:21,color:colors.text},
+  retryLink:{fontFamily:"Manrope_700Bold",fontSize:14,lineHeight:20,color:"#0369a1"},
   wrap:{paddingBottom:6}, title:{fontFamily:"Manrope_800ExtraBold",fontSize:37,letterSpacing:-1.6,color:colors.ink},
   subtitle:{fontFamily:"Manrope_400Regular",fontSize:15,lineHeight:22,color:colors.muted,marginTop:3},
   stage:{marginHorizontal:-20,marginTop:3,alignItems:"center",justifyContent:"center"},

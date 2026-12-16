@@ -12,10 +12,10 @@ import {garageApi,ServiceKind} from "../api/garage";
 import {AppLogo} from "../components/AppLogo";
 import {PrivateImage} from "../components/PrivateImage";
 import {NavigationIcon} from "../components/NavigationIcon";
-import {Button,ErrorText} from "../components/ui";
+import {Button} from "../components/ui";
 import {colors} from "../theme/colors";
 import {formatRub} from "../utils/format";
-import {GarageWelcome} from "./GarageWelcome";
+import {GarageRetry,GarageWelcome} from "./GarageWelcome";
 import {careTitles,initials,localDate,Row} from "./shared";
 
 export default function GarageScreen(){
@@ -33,15 +33,23 @@ export default function GarageScreen(){
   const maintenance=details.data?.events.find(item=>item.kind==="maintenance");
   const openVehicle=(section="history")=>vehicle&&router.push({pathname:"/garage/vehicle/[id]",params:{id:vehicle.id,section}});
   const name=auth.me?.full_name||auth.me?.display_name||"Профиль";
+  const retry = auth.isAuthenticated && (query.isError || query.isPaused || (query.isPending && query.errorUpdateCount > 0)) ? {
+    busy: query.isFetching,
+    onRetry: () => { void query.refetch({cancelRefetch:false}); },
+  } : undefined;
   if(auth.loading)return <View style={s.loading}><ActivityIndicator color={colors.accent}/></View>;
   return <View style={[s.page,!vehicle&&{backgroundColor:colors.surface}]}>
     <View style={[s.header,{paddingTop:insets.top+10,backgroundColor:colors.surface}]}><AppLogo/><Pressable accessibilityRole="button" accessibilityLabel="Профиль" onPress={()=>router.push("/(tabs)/profile")} style={s.avatar}>{query.data?.avatar_url?<PrivateImage url={query.data.avatar_url} style={s.avatarImage} accessibilityLabel="Фото профиля"/>:<Text style={s.avatarText}>{initials(name)}</Text>}</Pressable></View>
     <ScrollView contentContainerStyle={[s.content,!vehicle&&{paddingTop:10,paddingBottom:20}]} refreshControl={auth.isAuthenticated?<RefreshControl refreshing={query.isRefetching} onRefresh={()=>{query.refetch();if(vehicle)details.refetch()}}/>:undefined}>
       {auth.locked?<View style={s.empty}><Text style={s.title}>Разблокируйте гараж</Text><Text style={s.sub}>Здесь ваши автомобили, документы и обращения.</Text><Button title="Face ID / Touch ID" onPress={()=>{auth.unlock()}}/></View>:
-      query.isPending&&auth.isAuthenticated?<ActivityIndicator color={colors.accent} style={{marginTop:60}}/>:
-      query.isError&&auth.isAuthenticated?<View style={s.empty}><Text style={s.title}>Не удалось открыть гараж</Text><ErrorText>{query.error instanceof Error?query.error.message:"Проверьте соединение"}</ErrorText><Button title="Попробовать ещё раз" onPress={()=>{query.refetch()}}/><Button title="Открыть каталог" variant="secondary" onPress={()=>router.push("/(tabs)/catalog")}/></View>:
-      !vehicle?<GarageWelcome onOrder={()=>router.push("/(tabs)/catalog")} onAdd={add} onRequests={()=>router.push(auth.isAuthenticated?"/my-requests":"/auth/login")} onManager={()=>router.push(auth.isAuthenticated?"/(tabs)/messages":"/(tabs)/messages/guest")} requestCount={requests.data?.length}/>:<>
-        <View style={s.heading}><View><Text style={s.title}>{vehicle.order&&!vehicle.order.delivered?"Моя машина":"Мой гараж"}</Text><Text style={s.small}>{vehicle.order&&!vehicle.order.delivered?`Заказ ${vehicle.order.code}`:"Машина уже с вами"}</Text></View><Pressable accessibilityRole="button" accessibilityLabel="Добавить автомобиль" onPress={add} style={s.plus}><InterfaceIcon name="plus" size={22} color="#0369a1"/></Pressable></View>
+      query.isPending&&auth.isAuthenticated&&!retry?<ActivityIndicator color={colors.accent} style={{marginTop:60}}/>:
+      !vehicle?<GarageWelcome
+        onOrder={()=>router.push("/(tabs)/catalog")} onAdd={add}
+        onRequests={()=>router.push(auth.isAuthenticated?"/my-requests":"/auth/login")}
+        onManager={()=>router.push(auth.isAuthenticated?"/(tabs)/messages":"/(tabs)/messages/guest")}
+        retry={retry} requestCount={requests.data?.length}/>:<>
+        {retry && <GarageRetry {...retry} cached/>}
+        <View style={s.heading}><View><Text style={s.title}>{vehicle.order&&!vehicle.order.delivered?"Моя машина":"Мой гараж"}</Text><Text style={s.small}>{vehicle.order&&!vehicle.order.delivered?`Заказ ${vehicle.order.code}`:"Машина уже с вами"}</Text></View>{!retry && <Pressable accessibilityRole="button" accessibilityLabel="Добавить автомобиль" onPress={add} style={s.plus}><InterfaceIcon name="plus" size={22} color="#0369a1"/></Pressable>}</View>
         {query.data!.vehicles.length>1&&<ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:8}}>{query.data!.vehicles.map(v=><Pressable key={v.id} onPress={()=>setSelected(v.id)} style={[s.carChip,v.id===vehicle.id&&{backgroundColor:colors.accentSoft,borderColor:colors.accentBorder}]}><Text style={s.choiceTitle}>{v.brand} {v.model}</Text></Pressable>)}</ScrollView>}
         <Pressable accessibilityRole="button" accessibilityLabel="Фото и данные автомобиля" onPress={()=>openVehicle("photos")}><PrivateImage url={vehicle.photo_url} style={s.carPhoto} accessibilityLabel={`${vehicle.brand} ${vehicle.model}`}/></Pressable>
         <View style={s.heading}><View style={{flex:1}}><Text style={s.carName}>{vehicle.brand} {vehicle.model}</Text><Text style={s.small}>{vehicle.year} · история автомобиля</Text></View>{vehicle.purchase_verified&&<Text style={s.verified}>Куплен у нас</Text>}</View>
