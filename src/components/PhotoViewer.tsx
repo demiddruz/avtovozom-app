@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ActivityIndicator, FlatList, Modal, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { ActivityIndicator, FlatList, Modal, StatusBar, StyleSheet, Text, View, useWindowDimensions } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue, withTiming, withSpring, useReducedMotion, Easing } from "react-native-reanimated";
@@ -61,6 +61,7 @@ function Gallery({ photos, initialIndex, onClose }: { photos: Photo[]; initialIn
   return (
     <GestureDetector gesture={pull}>
       <Animated.View style={s.root}>
+        <StatusBar barStyle="light-content"/>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#07131e" }, backdrop]} />
         <Animated.View style={[s.header, {paddingTop:insets.top}, chrome]}>
           <View style={{width:44}}/>

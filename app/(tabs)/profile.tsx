@@ -270,10 +270,11 @@ export default function ProfileScreen() {
 
 
       <PhotoCropper asset={cropAsset} kind="avatar" onCancel={()=>setCropAsset(null)} onSave={uri=>{setOriginalPhoto(cropAsset);setAvatarDraft(uri);setCropAsset(null)}}/>
-      <Button title="Выйти" variant="danger" onPress={() => auth.logout()} />
+      {section === "menu" && <Button title="Выйти" variant="danger" onPress={() => auth.logout()} />}
       <ErrorText>{error}</ErrorText>
       {saved ? <Text style={styles.saved}>{saved}</Text> : null}
-    <Text style={{textAlign:"center",color:colors.muted,fontSize:11,paddingVertical:16}}>Avtovozom {Constants.expoConfig?.version} · сборка {Constants.platform?.ios?.buildNumber ?? Constants.expoConfig?.ios?.buildNumber ?? "dev"}</Text></ScrollView>
+      {section === "menu" && <Text style={{textAlign:"center",color:colors.muted,fontSize:11,paddingVertical:16}}>Avtovozom {Constants.expoConfig?.version} · сборка {Constants.platform?.ios?.buildNumber ?? Constants.expoConfig?.ios?.buildNumber ?? "dev"}</Text>}
+    </ScrollView>
   );
 }
 

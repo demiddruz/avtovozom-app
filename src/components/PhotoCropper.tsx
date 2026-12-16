@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, StatusBar, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "./HapticPressable";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
 import { InterfaceIcon } from "./InterfaceIcon";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
 import * as ImageManipulator from "expo-image-manipulator";
 import type { ImagePickerAsset } from "expo-image-picker";
@@ -29,7 +29,8 @@ export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
   const [busy,setBusy]=useState(false), [imageReady,setImageReady]=useState(false);
   const mounted=useRef(true);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
-  useEffect(()=>{zoomValue.value=1;x.value=0;y.value=0;setPosition(initial);setImageReady(false)},[asset?.uri]);
+  useEffect(()=>{setImageReady(false)},[asset?.uri]);
+  useEffect(()=>{zoomValue.value=1;x.value=0;y.value=0;setPosition(initial)},[asset?.uri,frameW,frameH]);
   const base=asset?Math.max(frameW/asset.width,frameH/asset.height):1;
   const imageW=(asset?.width??0)*base, imageH=(asset?.height??0)*base;
   function update(next:Position){
@@ -58,7 +59,9 @@ export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
   }
   const radius = kind==="avatar" ? frameW/2 : 18;
   return <Modal visible={Boolean(asset)} animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{if(!busy)onCancel()}}>
-    <GestureHandlerRootView style={styles.root}><SafeAreaView style={styles.safe}>
+    <GestureHandlerRootView style={styles.root}>
+      <StatusBar barStyle="light-content"/>
+      <View style={[styles.safe,{paddingTop:insets.top, paddingBottom:insets.bottom, paddingLeft:insets.left, paddingRight:insets.right}]}>
       <View style={styles.header}>
         <Pressable accessibilityRole="button" accessibilityLabel="Отменить" disabled={busy} onPress={onCancel} style={styles.control}>
           <InterfaceIcon name="close" size={22} color="white"/>
@@ -87,7 +90,7 @@ export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
       </GestureDetector>
       <View style={[styles.footer,compact&&styles.compact]}>
         {!compact && <Text style={styles.hint}>Переместите фото пальцем. Чтобы приблизить, разведите два пальца.</Text>}
-        <View style={styles.slider}>
+        <View style={[styles.slider,compact&&{flex:1}]}>
           <Pressable accessibilityRole="button" accessibilityLabel="Уменьшить" onPress={()=>update({x:x.value,y:y.value,zoom:zoomValue.value-.25})} style={styles.step}>
             <InterfaceIcon name="zoom-out" size={21} color="#cbd5e1"/>
           </Pressable>
@@ -105,7 +108,7 @@ export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
           </>}
         </Pressable>
       </View>
-    </SafeAreaView></GestureHandlerRootView>
+    </View></GestureHandlerRootView>
   </Modal>;
 }
 const styles=StyleSheet.create({
