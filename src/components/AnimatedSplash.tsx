@@ -9,7 +9,8 @@ import { OriginalBrandMark } from "./OriginalBrandMark";
 import { SiteWordmark } from "./SiteWordmark";
 import { startDriveHaptics } from "../utils/driveHaptics";
 
-const TRAVEL = 1120;
+const TRAVEL = 1020;
+const LAUNCH_BLUE = colors.accentHover;
 
 export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: () => void }) {
   const { width, height } = useWindowDimensions();
@@ -41,9 +42,9 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
       return () => cancelAnimation(opacity);
     }
     // At the first frame the cab is just outside the left edge. No bounce or reversal.
-    progress.value = withTiming(1, { duration: TRAVEL, easing: Easing.out(Easing.quad) });
-    word.value = withDelay(660, withTiming(1, { duration: 510, easing: Easing.bezier(0.23, 1, 0.32, 1) }));
-    opacity.value = withDelay(1410, withTiming(0, { duration: 440, easing: Easing.inOut(Easing.quad) }, finish));
+    progress.value = withTiming(1, { duration: TRAVEL, easing: Easing.bezier(0.24, 0.58, 0.4, 1) });
+    word.value = withDelay(TRAVEL - 430, withTiming(1, { duration: 470, easing: Easing.bezier(0.22, 0.7, 0.3, 1) }));
+    opacity.value = withDelay(TRAVEL + 250, withTiming(0, { duration: 400, easing: Easing.inOut(Easing.quad) }, finish));
     const stop = startDriveHaptics(TRAVEL);
     return () => {
       stop();
@@ -64,9 +65,9 @@ export function AnimatedSplash({ ready, onFinish }: { ready: boolean; onFinish: 
     <Animated.View accessible accessibilityLabel="avtovozom" style={[s.overlay, veil]}>
       <View style={s.lockup}>
         <Animated.View style={truck}>
-          <OriginalBrandMark size={markWidth} onReady={() => setArtworkReady(true)} />
+          <OriginalBrandMark color={LAUNCH_BLUE} size={markWidth} onReady={() => setArtworkReady(true)} />
         </Animated.View>
-        <Animated.View style={lettering}><SiteWordmark width={wordWidth} /></Animated.View>
+        <Animated.View style={lettering}><SiteWordmark color={LAUNCH_BLUE} width={wordWidth} /></Animated.View>
       </View>
     </Animated.View>
   );

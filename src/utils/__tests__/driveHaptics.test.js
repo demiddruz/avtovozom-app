@@ -1,21 +1,44 @@
-import { AppState } from "react-native";
+import { AppState, NativeModules } from "react-native";
 import * as Haptics from "expo-haptics";
 import { startDriveHaptics } from "../driveHaptics";
-jest.mock("expo-haptics", () => ({ impactAsync: jest.fn().mockResolvedValue(undefined), ImpactFeedbackStyle: { Heavy: "heavy", Medium: "medium", Light: "light", Soft: "soft" } }));
-beforeEach(() => { jest.useFakeTimers(); jest.clearAllMocks(); AppState.currentState = "active"; });
-afterEach(() => { jest.useRealTimers(); jest.restoreAllMocks(); });
-it("stops remaining startup beats when the app goes to the background", () => {
-  let change; const remove = jest.fn();
-  jest.spyOn(AppState, "addEventListener").mockImplementation((event, listener) => { change = listener; return { remove }; });
-  const cancel = startDriveHaptics();
-  jest.advanceTimersByTime(100);
-  expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
-  change("background"); jest.runAllTimers();
-  expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
-  cancel(); expect(remove).toHaveBeenCalled();
+
+jest.mock("expo-haptics", () => ({
+  impactAsync: jest.fn().mockResolvedValue(undefined),
+  ImpactFeedbackStyle: { Soft: "soft" },
+}));
+
+const original = NativeModules.AVDriveFeedback;
+const originalState = AppState.currentState;
+beforeEach(() => {
+  jest.clearAllMocks();
+  AppState.currentState = "active";
+  NativeModules.AVDriveFeedback = { play: jest.fn(), stop: jest.fn() };
 });
-it("cancels all pending beats when the splash is unmounted", () => {
-  jest.spyOn(AppState, "addEventListener").mockReturnValue({ remove: jest.fn() });
-  const cancel = startDriveHaptics(); cancel(); jest.runAllTimers();
+afterEach(() => {
+  NativeModules.AVDriveFeedback = original;
+  AppState.currentState = originalState;
+});
+
+it("sends exactly one native request with the animation duration and stops on cleanup", () => {
+  const engine = NativeModules.AVDriveFeedback;
+  const stop = startDriveHaptics(1020);
+  expect(engine.play).toHaveBeenCalledTimes(1);
+  expect(engine.play).toHaveBeenCalledWith(1.02);
   expect(Haptics.impactAsync).not.toHaveBeenCalled();
+  stop();
+  expect(engine.stop).toHaveBeenCalledTimes(1);
+});
+
+it("does not start while inactive", () => {
+  AppState.currentState = "inactive";
+  startDriveHaptics(1020)();
+  expect(NativeModules.AVDriveFeedback.play).not.toHaveBeenCalled();
+  expect(Haptics.impactAsync).not.toHaveBeenCalled();
+});
+
+it("uses just one soft cue without the native plugin", () => {
+  NativeModules.AVDriveFeedback = undefined;
+  startDriveHaptics(1020)();
+  expect(Haptics.impactAsync).toHaveBeenCalledTimes(1);
+  expect(Haptics.impactAsync).toHaveBeenCalledWith("soft");
 });

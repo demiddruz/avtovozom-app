@@ -14,7 +14,7 @@ export function AppLogo({ size = "md", showTagline = false, dark = false }: Prop
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={showTagline ? "avtovozom. Авто из Китая" : "avtovozom"}
       style={[s.row, { gap: em * 0.58 }]}>
-      <OriginalBrandMark size={em * 1.18} color={color} />
+      <OriginalBrandMark size={em * 1.18} color={dark ? colors.textOnDark : colors.accentHover} />
       <View>
         <SiteWordmark width={em * 5.037} color={color} />
         {showTagline && <Text style={[s.tag, { color: dark ? colors.mutedOnDark : colors.muted }]}>Авто из Китая</Text>}
