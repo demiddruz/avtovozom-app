@@ -1,5 +1,5 @@
+import { BrandMark } from "../../../src/components/CatalogArtwork";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator,
@@ -11,7 +11,7 @@ import { ActivityIndicator,
   TextInput,
   View } from "react-native";
 import { Pressable } from "../../../src/components/HapticPressable";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../../src/components/InterfaceIcon";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "../../../src/api/client";
@@ -24,7 +24,6 @@ import { Button, EmptyState, ErrorText, Screen } from "../../../src/components/u
 import { colors, radius, spacing } from "../../../src/theme/colors";
 import { EMPTY_CATALOG_FILTERS, activeFilterCount, filtersToSearchParams, SORT_OPTIONS } from "../../../src/utils/catalogFilters";
 import { getApiBase } from "../../../src/utils/format";
-import { mediaSrc } from "../../../src/utils/format";
 
 const PAGE_SIZE = 24;
 
@@ -128,7 +127,7 @@ export default function CatalogScreen() {
       </View>
 
       <View style={styles.searchCard}>
-        <FontAwesome name="search" size={16} color={colors.muted} />
+        <InterfaceIcon name="search" size={16} color={colors.muted} />
         <TextInput
           style={styles.searchInput}
           placeholder="Марка, модель, ключевые слова"
@@ -147,7 +146,7 @@ export default function CatalogScreen() {
             setFilterOpen(true);
           }}
         >
-          <FontAwesome name="sliders" size={13} color="#fff" />
+          <InterfaceIcon name="sliders" size={17} color="#fff" />
           <Text style={styles.masterChipText}>
             Фильтры{filterCount > 0 ? ` · ${filterCount}` : ""}
           </Text>
@@ -163,7 +162,7 @@ export default function CatalogScreen() {
         ))}
       </ScrollView>
 
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.brandRow}>
+      <ScrollView horizontal style={{ flexShrink: 0, flexGrow: 0, minHeight: 52 }} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.brandRow}>
         <Pressable
           style={[styles.brandChip, !filters.brandId && styles.brandChipActive]}
           onPress={() => setFilters((f) => ({ ...f, brandId: null, modelId: null, generationId: null }))}
@@ -183,9 +182,7 @@ export default function CatalogScreen() {
               }))
             }
           >
-            {b.logo_storage_url ? (
-              <Image source={{ uri: mediaSrc(b.logo_storage_url) }} style={styles.brandLogo} contentFit="contain" />
-            ) : null}
+            <BrandMark slug={b.slug} uri={b.logo_storage_url} label={b.name} compact/>
             <Text style={[styles.brandChipText, filters.brandId === b.id && styles.brandChipTextActive]} numberOfLines={1}>
               {b.name}
             </Text>
@@ -313,7 +310,7 @@ const styles = StyleSheet.create({
   },
   masterChipActive: { backgroundColor: colors.accent },
   masterChipText: { color: "#fff", fontSize: 13, fontWeight: "700" },
-  brandRow: { gap: 8, paddingBottom: 2 },
+  brandRow: { alignItems: "center", gap: 8, paddingVertical: 5 },
   brandChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -324,10 +321,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,
-    maxWidth: 140,
+    minHeight: 42,
   },
   brandChipActive: { backgroundColor: colors.accentSoft, borderColor: colors.accentBorder },
-  brandLogo: { width: 20, height: 20 },
   brandChipText: { color: colors.text, fontSize: 13, fontWeight: "600" },
   brandChipTextActive: { color: colors.accentCta },
   sortChip: {

@@ -7,7 +7,6 @@ import {
   Manrope_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/manrope";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useCallback, useEffect, useState } from "react";
@@ -31,7 +30,6 @@ const queryClient = new QueryClient({
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    ...FontAwesome.font,
     Manrope_400Regular,
     Manrope_500Medium,
     Manrope_600SemiBold,
@@ -39,25 +37,10 @@ export default function RootLayout() {
     Manrope_800ExtraBold,
   });
   const [fontsTimedOut, setFontsTimedOut] = useState(false);
-  const [iconsReady, setIconsReady] = useState(false);
   const [splashDone, setSplashDone] = useState(false);
 
   useEffect(() => {
     SplashScreen.hideAsync().catch(() => undefined);
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    FontAwesome.loadFont()
-      .then(() => {
-        if (active) setIconsReady(true);
-      })
-      .catch(() => {
-        if (active) setIconsReady(true);
-      });
-    return () => {
-      active = false;
-    };
   }, []);
 
   useEffect(() => {
@@ -70,7 +53,7 @@ export default function RootLayout() {
     SplashScreen.hideAsync().catch(() => undefined);
   }, []);
 
-  const appReady = (fontsLoaded || fontsTimedOut) && iconsReady;
+  const appReady = fontsLoaded || fontsTimedOut;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>

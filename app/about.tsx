@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../src/components/InterfaceIcon";
 import { router } from "expo-router";
 import React from "react";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -77,16 +77,16 @@ export default function AboutScreen() {
         <View style={styles.channels}>
           {tel ? (
             <Pressable style={styles.channel} onPress={() => Linking.openURL(tel)}>
-              <FontAwesome name="phone" size={16} color={colors.accent} />
+              <InterfaceIcon name="phone" size={16} color={colors.accent} />
               <Text style={styles.channelText}>{COMPANY.phone}</Text>
             </Pressable>
           ) : null}
           <Pressable style={styles.channel} onPress={() => Linking.openURL(COMPANY.telegramUrl)}>
-            <FontAwesome name="send" size={16} color={colors.accent} />
+            <InterfaceIcon name="paper-plane" size={16} color={colors.accent} />
             <Text style={styles.channelText}>Telegram {COMPANY.telegramHandle}</Text>
           </Pressable>
           <Pressable style={styles.channel} onPress={() => Linking.openURL(COMPANY.maxUrl)}>
-            <FontAwesome name="comments" size={16} color={colors.accent} />
+            <InterfaceIcon name="chat" size={16} color={colors.accent} />
             <Text style={styles.channelText}>MAX {COMPANY.maxHandle}</Text>
           </Pressable>
         </View>

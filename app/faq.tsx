@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../src/components/InterfaceIcon";
 import { useQuery } from "@tanstack/react-query";
 import { router, Stack } from "expo-router";
 import React, { useEffect, useMemo, useState } from "react";
@@ -68,7 +68,7 @@ export default function FaqScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
-          <FontAwesome name="chevron-left" size={16} color={colors.text} />
+          <InterfaceIcon name="back" size={16} color={colors.text} />
         </Pressable>
         <Text style={styles.topTitle}>FAQ</Text>
         <View style={{ width: 36 }} />

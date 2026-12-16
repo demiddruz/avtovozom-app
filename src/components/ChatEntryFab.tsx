@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "./InterfaceIcon";
 import { router } from "expo-router";
 import React from "react";
 import { Platform, StyleSheet, Text, View } from "react-native";
@@ -37,7 +37,7 @@ export function ChatEntryFab({ unread = 0 }: { unread?: number }) {
         <Text style={styles.title} numberOfLines={1}>{CHAT_ENTRY_COLLAPSED_TITLE}</Text>
         <Text style={styles.sub} numberOfLines={1}>{CHAT_ENTRY_COLLAPSED_SUB}</Text>
       </View>
-      <FontAwesome name="chevron-right" size={14} color={colors.muted} />
+      <InterfaceIcon name="chevron" size={14} color={colors.muted} />
       {unread > 0 ? (
         <View style={styles.badge}>
           <Text style={styles.badgeText}>{unread > 9 ? "9+" : unread}</Text>

@@ -1,15 +1,15 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "./InterfaceIcon";
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { colors, radius } from "../theme/colors";
 
-export function SpecGrid({ tiles }: { tiles: Array<{ key: string; icon: React.ComponentProps<typeof FontAwesome>["name"]; value: string; label: string }> }) {
+export function SpecGrid({ tiles }: { tiles: Array<{ key: string; icon: React.ComponentProps<typeof InterfaceIcon>["name"]; value: string; label: string }> }) {
   return (
     <View style={styles.grid}>
       {tiles.map((t) => (
         <View key={t.key} style={styles.tile}>
-          <FontAwesome name={t.icon} size={18} color={colors.accent} style={styles.icon} />
+          <InterfaceIcon name={t.icon} size={18} color={colors.accent} style={styles.icon} />
           <Text style={styles.value}>{t.value}</Text>
           <Text style={styles.label} numberOfLines={2}>
             {t.label}
@@ -35,7 +35,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-  icon: { marginBottom: 10, width: 22, textAlign: "left" },
+  icon: { marginBottom: 10 },
   value: { fontSize: 15, fontWeight: "800", color: colors.text },
   label: { fontSize: 12, color: colors.muted, marginTop: 4, lineHeight: 16 },
 });

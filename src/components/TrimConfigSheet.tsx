@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "./InterfaceIcon";
 import React from "react";
 import { Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "./HapticPressable";
@@ -82,7 +82,7 @@ export function TrimConfigSheet({
           <View style={styles.handle} />
           <View style={styles.header}>
             <Pressable onPress={onClose} hitSlop={12} style={styles.closeBtn}>
-              <FontAwesome name="times" size={20} color={colors.text} />
+              <InterfaceIcon name="close" size={20} color={colors.text} />
             </Pressable>
             <View style={{ flex: 1 }}>
               <Text style={styles.title} numberOfLines={2}>{car.title}</Text>

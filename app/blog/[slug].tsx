@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../src/components/InterfaceIcon";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import React, { useState } from "react";
@@ -50,8 +50,8 @@ function CommentItem({
       <Text style={styles.commentBody}>{comment.body}</Text>
       <View style={styles.commentActions}>
         <Pressable style={styles.commentAction} onPress={() => onLike(comment.id)}>
-          <FontAwesome
-            name={comment.liked_by_me ? "heart" : "heart-o"}
+          <InterfaceIcon
+            name={comment.liked_by_me ? "favoritesFill" : "favorites"}
             size={13}
             color={comment.liked_by_me ? colors.danger : colors.muted}
           />
@@ -145,7 +145,7 @@ export default function BlogPostScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={[styles.topBar, { paddingTop: insets.top + 8 }]}>
         <Pressable onPress={() => router.back()} hitSlop={12} style={styles.backBtn}>
-          <FontAwesome name="chevron-left" size={16} color={colors.text} />
+          <InterfaceIcon name="back" size={16} color={colors.text} />
         </Pressable>
         <Text style={styles.topTitle} numberOfLines={1}>
           Статья
@@ -186,8 +186,8 @@ export default function BlogPostScreen() {
                 likeMutation.mutate();
               }}
             >
-              <FontAwesome
-                name={post.liked_by_me ? "heart" : "heart-o"}
+              <InterfaceIcon
+                name={post.liked_by_me ? "favoritesFill" : "favorites"}
                 size={16}
                 color={post.liked_by_me ? colors.danger : colors.text}
               />
@@ -201,7 +201,7 @@ export default function BlogPostScreen() {
                 })
               }
             >
-              <FontAwesome name="share" size={15} color={colors.text} />
+              <InterfaceIcon name="share" size={15} color={colors.text} />
               <Text style={styles.actionText}>Поделиться</Text>
             </Pressable>
           </View>

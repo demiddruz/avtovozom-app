@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../../src/components/InterfaceIcon";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import { FlatList,
@@ -95,7 +95,7 @@ export default function GuestChatThreadScreen() {
     <Screen>
       <View style={styles.topBar}>
         <Pressable onPress={() => router.back()} hitSlop={8} style={styles.backBtn}>
-          <FontAwesome name="chevron-left" size={16} color={colors.accent} />
+          <InterfaceIcon name="back" size={16} color={colors.accent} />
           <Text style={styles.backText}>Чаты</Text>
         </Pressable>
         <Text style={styles.topTitle}>{CHAT_ENTRY_TITLE_GUEST}</Text>
@@ -133,7 +133,7 @@ export default function GuestChatThreadScreen() {
                       onPress={() => send(prompt)}
                     >
                       <Text style={styles.promptText}>{prompt}</Text>
-                      <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+                      <InterfaceIcon name="chevron" size={16} color={colors.muted} />
                     </Pressable>
                   ))}
                 </View>
@@ -157,7 +157,7 @@ export default function GuestChatThreadScreen() {
             onPress={() => send()}
             disabled={busy}
           >
-            <FontAwesome name="send" size={16} color="#fff" />
+            <InterfaceIcon name="paper-plane" size={16} color="#fff" />
           </Pressable>
         </View>
       </KeyboardAvoidingView>

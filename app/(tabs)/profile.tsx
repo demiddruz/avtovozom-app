@@ -1,5 +1,5 @@
 import { PhotoPreparation, usePhotoSelection } from "../../src/components/PhotoPreparation";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../src/components/InterfaceIcon";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {useQuery,useQueryClient} from "@tanstack/react-query";
@@ -9,7 +9,7 @@ import {garageApi} from "../../src/api/garage";
 import {PhotoCropper} from "../../src/components/PhotoCropper";
 import {PrivateImage} from "../../src/components/PrivateImage";
 import {initials,selectPhoto} from "../../src/garage/shared";
-import { Image, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Image, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { Pressable } from "../../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../../src/api/client";
@@ -27,7 +27,7 @@ function NavRow({
   subtitle,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof FontAwesome>["name"];
+  icon: React.ComponentProps<typeof InterfaceIcon>["name"];
   title: string;
   subtitle?: string;
   onPress: () => void;
@@ -35,13 +35,13 @@ function NavRow({
   return (
     <Pressable style={styles.navRow} onPress={onPress}>
       <View style={styles.navIcon}>
-        <FontAwesome name={icon} size={16} color={colors.accent} />
+        <InterfaceIcon name={icon} size={21} color={colors.accent} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.navTitle}>{title}</Text>
         {subtitle ? <Text style={styles.navSub}>{subtitle}</Text> : null}
       </View>
-      <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+      <InterfaceIcon name="chevron" size={16} color={colors.muted} />
     </Pressable>
   );
 }
@@ -53,6 +53,7 @@ export default function ProfileScreen() {
   const cache=useQueryClient();
   const garage=useQuery({queryKey:["garage",auth.me?.id],queryFn:garageApi.get,enabled:auth.isAuthenticated&&!auth.locked});
   const [cropAsset,setCropAsset]=useState<ImagePickerAsset|null>(null);
+  const [originalPhoto, setOriginalPhoto] = useState<ImagePickerAsset | null>(null);
   const [avatarDraft,setAvatarDraft]=useState("");
   const [section, setSection] = useState<HubSection>("menu");
   const [fullName, setFullName] = useState(auth.me?.full_name ?? "");
@@ -65,7 +66,7 @@ export default function ProfileScreen() {
 
   React.useEffect(() => {
     setFullName(auth.me?.full_name ?? "");
-    setAvatarDraft("");setCropAsset(null);
+    setAvatarDraft("");setOriginalPhoto(null);setCropAsset(null);
     setPhoneDigits(normalizeRuPhoneDigits(auth.me?.phone ?? "7"));
   }, [auth.me]);
 
@@ -107,7 +108,7 @@ export default function ProfileScreen() {
       if(avatarDraft)await garageApi.avatar(avatarDraft);
       await cache.invalidateQueries({queryKey:["garage",auth.me?.id]});
       await auth.refreshMe();
-      setAvatarDraft("");setSection("menu");
+      setAvatarDraft("");setOriginalPhoto(null);setSection("menu");
       setSaved("Профиль сохранён");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Ошибка");
@@ -131,6 +132,14 @@ export default function ProfileScreen() {
     }
   };
 
+  const choosePhoto = async () => {
+    try {
+      const next = await photoSelection.pick();
+      if (next) setCropAsset(next);
+    } catch {
+      setError("Не удалось открыть фотографии");
+    }
+  };
   const isDealer = auth.me?.role === "dealer";
   const displayName = auth.me?.full_name || auth.me?.display_name || "Профиль";
 
@@ -141,7 +150,7 @@ export default function ProfileScreen() {
       style={styles.scroll}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: 32 }]}
     >
-      <View style={styles.hero}>
+      {section !== "data" && <View style={styles.hero}>
         <Pressable accessibilityRole="button" accessibilityLabel="Изменить имя и фото" style={styles.avatar} onPress={()=>setSection("data")}>
           {avatarDraft?<Image source={{uri:avatarDraft}} style={{width:80,height:80,borderRadius:40}}/>:garage.data?.avatar_url?<PrivateImage url={garage.data.avatar_url} style={{width:80,height:80,borderRadius:40}} accessibilityLabel="Ваш аватар"/>:<Text style={styles.avatarLetter}>{initials(displayName)}</Text>}
         </Pressable>
@@ -150,21 +159,22 @@ export default function ProfileScreen() {
           <Text style={styles.heroEmail}>{auth.me?.email}</Text>
         </View>
         <Pressable accessibilityRole="button" onPress={()=>setSection("data")} style={{minHeight:44,justifyContent:"center"}}><Text style={{fontFamily:"Manrope_700Bold",fontSize:13,color:"#0369a1"}}>Изменить имя и фото</Text></Pressable>
-      </View>
+      </View>}
 
       {section !== "menu" ? (
-        <Pressable style={styles.backRow} onPress={() => {setSection("menu");setAvatarDraft("");setFullName(auth.me?.full_name??"");setPhoneDigits(normalizeRuPhoneDigits(auth.me?.phone??"7"));setError("");}}>
-          <FontAwesome name="chevron-left" size={14} color={colors.accent} />
-          <Text style={styles.backText}>В меню профиля</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Назад в профиль" disabled={busy} style={section === "data" ? edit.top : styles.backRow} onPress={() => {setSection("menu");setAvatarDraft("");setOriginalPhoto(null);setFullName(auth.me?.full_name??"");setPhoneDigits(normalizeRuPhoneDigits(auth.me?.phone??"7"));setError("");}}>
+          <View style={section === "data" && edit.back}><InterfaceIcon name="back" size={21} color={colors.ink}/></View>
+          {section === "data" ? <><Text accessibilityRole="header" style={edit.title}>Мои данные</Text><View style={{width:44}}/></> :
+            <Text style={styles.backText}>В меню профиля</Text>}
         </Pressable>
       ) : null}
 
       {section === "menu" ? (
         <View style={styles.navCard}>
-          <NavRow icon="car" title="Мой гараж" subtitle="Машины, документы, обслуживание" onPress={()=>router.push("/(tabs)")}/>
+          <NavRow icon="garage" title="Мой гараж" subtitle="Машины, документы, обслуживание" onPress={()=>router.push("/(tabs)")}/>
           {garage.data?.vehicles.find(v=>v.purchase_verified)&&<NavRow icon="bolt" title="Приоритетное обслуживание" subtitle="Вы покупали автомобиль у нас" onPress={()=>router.push({pathname:"/garage/service",params:{id:garage.data!.vehicles.find(v=>v.purchase_verified)!.id,kind:"support"}})}/>}
           {(auth.me?.role==="admin"||auth.me?.role==="moderator")&&<NavRow icon="users" title="Клиенты и обслуживание" subtitle="История, доставка и приоритетные обращения" onPress={()=>router.push("/garage/staff")}/>}
-          <NavRow icon="file-text-o" title="Мои заявки" subtitle="Статусы и офферы" onPress={() => router.push("/my-requests")} />
+          <NavRow icon="file" title="Мои заявки" subtitle="Статусы и офферы" onPress={() => router.push("/my-requests")} />
           {isDealer ? (
             <NavRow icon="briefcase" title="Заявки дилера" onPress={() => router.push("/dealer-requests")} />
           ) : null}
@@ -189,7 +199,7 @@ export default function ProfileScreen() {
             onPress={() => go("/privacy")}
           />
           <NavRow
-            icon="file-text"
+            icon="file"
             title="Пользовательское соглашение"
             onPress={() => go("/terms")}
           />
@@ -197,20 +207,45 @@ export default function ProfileScreen() {
       ) : null}
 
       {section === "data" ? (
-        <View style={styles.panel}>
-          <Text style={styles.panelTitle}>Мои данные</Text>
-          <PhotoPreparation visible={photoSelection.preparing}/><Button title="Выбрать фото и кадрировать" variant="secondary" disabled={busy || photoSelection.preparing} onPress={async()=>{try{setCropAsset(await photoSelection.pick())}catch{setError("Не удалось открыть фотографии")}}}/>
-          <Text style={styles.navSub}>Переместите фото в рамке и выберите нужную область. Имя и фото сохраняются по кнопке ниже.</Text>
-          <Text style={styles.navTitle}>Как к вам обращаться?</Text>
-          <Input accessibilityLabel="Имя" editable={!busy} value={fullName} onChangeText={setFullName} placeholder="Имя" />
-          <Input
-            value={formatRuPhoneMask(phoneDigits)}
-            onChangeText={(v) => setPhoneDigits(normalizeRuPhoneDigits(v))}
-            placeholder="Телефон"
-            editable={!busy}
-            keyboardType="phone-pad"
-          />
-          <Button title="Сохранить" onPress={saveProfile} loading={busy} />
+        <View style={edit.body}>
+          <View style={edit.portrait}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Выбрать фото профиля"
+              disabled={busy || photoSelection.preparing} onPress={choosePhoto} style={({pressed})=>[edit.avatar,pressed&&edit.pressed]}>
+              {avatarDraft ? <Image source={{uri:avatarDraft}} style={edit.image}/> :
+                garage.data?.avatar_url ? <PrivateImage url={garage.data.avatar_url} style={edit.image} accessibilityLabel="Фото профиля"/> :
+                <Text style={edit.initials}>{initials(fullName || displayName)}</Text>}
+              <View style={edit.camera}><InterfaceIcon name="camera" color="white" size={21}/></View>
+            </Pressable>
+            <View style={edit.choices}>
+              <Pressable accessibilityRole="button" disabled={busy || photoSelection.preparing} onPress={choosePhoto}
+                style={({pressed})=>[edit.choose, pressed&&edit.pressed]}>
+                <InterfaceIcon name="photo" size={20} color="#0369a1"/>
+                <Text style={edit.chooseText}>{avatarDraft || garage.data?.avatar_url ? "Сменить фото" : "Выбрать фото"}</Text>
+              </Pressable>
+              {!!originalPhoto && <Pressable accessibilityRole="button" disabled={busy || photoSelection.preparing}
+                style={edit.choose} onPress={()=>setCropAsset(originalPhoto)}>
+                <InterfaceIcon name="crop" size={19} color="#0369a1"/><Text style={edit.chooseText}>Кадрировать</Text>
+              </Pressable>}
+            </View>
+            <PhotoPreparation visible={photoSelection.preparing}/>
+          </View>
+          <View style={edit.fields}>
+            <View style={edit.field}>
+              <Text style={edit.label}>Имя</Text>
+              <Input accessibilityLabel="Имя" style={edit.input} editable={!busy} value={fullName} onChangeText={setFullName}
+                placeholder="Как к вам обращаться?" autoComplete="name" returnKeyType="done"/>
+            </View>
+            <View style={edit.rule}/>
+            <View style={edit.field}>
+              <Text style={edit.label}>Телефон</Text>
+              <Input accessibilityLabel="Телефон" style={edit.input} value={formatRuPhoneMask(phoneDigits)}
+                onChangeText={v=>setPhoneDigits(normalizeRuPhoneDigits(v))} placeholder="+7" editable={!busy} keyboardType="phone-pad"/>
+            </View>
+          </View>
+          <Pressable accessibilityRole="button" disabled={busy || photoSelection.preparing} onPress={saveProfile}
+            style={({pressed})=>[edit.save, (pressed || busy || photoSelection.preparing) && edit.pressed]}>
+            {busy ? <ActivityIndicator color="white"/> : <Text style={edit.saveText}>Сохранить изменения</Text>}
+          </Pressable>
         </View>
       ) : null}
 
@@ -234,7 +269,7 @@ export default function ProfileScreen() {
       ) : null}
 
 
-      <PhotoCropper asset={cropAsset} kind="avatar" onCancel={()=>setCropAsset(null)} onSave={uri=>{setAvatarDraft(uri);setCropAsset(null)}}/>
+      <PhotoCropper asset={cropAsset} kind="avatar" onCancel={()=>setCropAsset(null)} onSave={uri=>{setOriginalPhoto(cropAsset);setAvatarDraft(uri);setCropAsset(null)}}/>
       <Button title="Выйти" variant="danger" onPress={() => auth.logout()} />
       <ErrorText>{error}</ErrorText>
       {saved ? <Text style={styles.saved}>{saved}</Text> : null}
@@ -321,3 +356,25 @@ const styles={...baseStyles,
   heroName:{...baseStyles.heroName,fontFamily:"Manrope_800ExtraBold",fontSize:25,color:colors.ink,textAlign:"center" as const},
   heroEmail:{...baseStyles.heroEmail,color:colors.muted,textAlign:"center" as const},
 };
+
+const edit = StyleSheet.create({
+  top: { flexDirection:"row", alignItems:"center", minHeight:48 },
+  back: { width:44, height:44, borderRadius:22, backgroundColor:colors.surface, alignItems:"center", justifyContent:"center" },
+  title: { flex:1, textAlign:"center", fontFamily:"Manrope_800ExtraBold", fontSize:20, letterSpacing:-.5, color:colors.ink },
+  body: { gap:22 }, portrait: { alignItems:"center", gap:20, paddingTop:16, paddingBottom:6 },
+  avatar: { height:124, width:124, borderRadius:62, backgroundColor:colors.accentSoft, alignItems:"center", justifyContent:"center", borderColor:"white", borderWidth:4, shadowColor:"#0369a1", shadowOpacity:.1, shadowOffset:{width:0,height:8}, shadowRadius:17 },
+  image: { width:116,height:116,borderRadius:58 },
+  initials: { color:"#075985", fontFamily:"Manrope_800ExtraBold", fontSize:38, letterSpacing:-1 },
+  camera: { width:40,height:40,borderRadius:20,position:"absolute",bottom:-2,right:-2,backgroundColor:"#0369a1",borderWidth:3,borderColor:"white",alignItems:"center",justifyContent:"center" },
+  choices: { flexDirection:"row", gap:8, justifyContent:"center", flexWrap:"wrap" },
+  choose: { minHeight:44,flexDirection:"row",alignItems:"center",gap:7,paddingHorizontal:15,borderRadius:24,backgroundColor:colors.accentSoft },
+  chooseText: { color:"#0369a1",fontSize:14,fontFamily:"Manrope_700Bold" },
+  fields: { backgroundColor:colors.surface,borderRadius:24,paddingHorizontal:20,borderColor:colors.border,borderWidth:StyleSheet.hairlineWidth },
+  field: { paddingTop:14,paddingBottom:5 },
+  rule: { height:StyleSheet.hairlineWidth,backgroundColor:colors.border },
+  label: { fontSize:13,fontFamily:"Manrope_600SemiBold",color:colors.muted },
+  input: { height:44,minHeight:44,backgroundColor:"transparent",paddingHorizontal:0,paddingVertical:0,borderWidth:0,fontSize:17,fontFamily:"Manrope_600SemiBold",color:colors.ink },
+  save: { minHeight:56,paddingHorizontal:20,alignItems:"center",justifyContent:"center",borderRadius:19,backgroundColor:"#0369a1" },
+  saveText: { color:"white",fontSize:16,fontFamily:"Manrope_700Bold" },
+  pressed:{opacity:.72},
+});

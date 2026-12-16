@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../../src/components/InterfaceIcon";
 import { router, useLocalSearchParams } from "expo-router";
 import React, { useEffect, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
@@ -107,7 +107,7 @@ export default function MessagesScreen() {
               onPress={() => router.push("/(tabs)/messages/guest")}
             >
               <View style={styles.avatar}>
-                <FontAwesome name="comments" size={16} color={colors.accent} />
+                <InterfaceIcon name="chat" size={16} color={colors.accent} />
               </View>
               <View style={styles.body}>
                 <Text style={styles.title} numberOfLines={1}>
@@ -117,7 +117,7 @@ export default function MessagesScreen() {
                   {preview}
                 </Text>
               </View>
-              <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+              <InterfaceIcon name="chevron" size={16} color={colors.muted} />
             </Pressable>
           )}
           ListHeaderComponent={
@@ -150,7 +150,7 @@ export default function MessagesScreen() {
         renderItem={({ item }) => (
           <Pressable style={styles.row} onPress={() => router.push(`/(tabs)/messages/${item.id}`)}>
             <View style={styles.avatar}>
-              <FontAwesome name="comments" size={16} color={colors.accent} />
+              <InterfaceIcon name="chat" size={16} color={colors.accent} />
             </View>
             <View style={styles.body}>
               <View style={styles.titleRow}>
@@ -168,7 +168,7 @@ export default function MessagesScreen() {
                 {item.last_message_text || "Нет сообщений"}
               </Text>
             </View>
-            <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+            <InterfaceIcon name="chevron" size={16} color={colors.muted} />
           </Pressable>
         )}
         ListEmptyComponent={

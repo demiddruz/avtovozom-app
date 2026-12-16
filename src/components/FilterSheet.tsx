@@ -1,6 +1,7 @@
-import { CatalogChoice, useModelPhotos } from "./CatalogChoice";
+import { brandOption, modelOption } from "./CatalogArtwork";
+import { CatalogChoice } from "./CatalogChoice";
 import { CloseButton } from "./CloseButton";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "./InterfaceIcon";
 import { useQuery } from "@tanstack/react-query";
 import React, { useMemo, useState } from "react";
 import { Modal,
@@ -82,7 +83,7 @@ function SelectField({
         >
           {valueLabel || placeholder}
         </Text>
-        <FontAwesome name="chevron-down" size={12} color={colors.muted} />
+        <InterfaceIcon name="chevron-down" size={16} color={colors.muted} />
       </Pressable>
     </View>
   );
@@ -136,16 +137,15 @@ export function FilterSheet({
   }, [selectedModel]);
   const selectedGeneration = generations.find((g) => g.id === filters.generationId) ?? null;
 
-  const modelPhotos = useModelPhotos(filters.brandId, visible);
   const closePicker = () => { setBrandPicker(false); setModelPicker(false); setGenerationPicker(false); };
   const selecting = brandPicker || modelPicker || generationPicker;
   return (
     <Modal visible={visible} animationType="slide" transparent onRequestClose={selecting ? closePicker : onClose}>
       <View style={styles.backdrop}>
-        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }, selecting && { height: "88%" }]}>
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }, selecting && { height: "88%", paddingBottom: 0 }]}>
           {selecting ? <CatalogChoice key={brandPicker ? "brand" : modelPicker ? "model" : "generation"}
             title={brandPicker ? "Марка" : modelPicker ? "Модель" : "Поколение"}
-            options={brandPicker ? brands.map(b => ({ value: b.id, label: b.name, count: b.listings_count, image: b.logo_storage_url })) : modelPicker ? models.map(m => ({ value: m.id, label: m.name, count: m.listings_count, image: modelPhotos[m.id], photo: true })) : generations.map(g => ({ value: g.id, label: g.name, count: g.listings_count }))}
+            options={brandPicker ? brands.map(brandOption) : modelPicker ? models.map(m => modelOption(m, selectedBrand)) : generations.map(g => ({ value: g.id, label: g.name, count: g.listings_count }))}
             value={brandPicker ? filters.brandId : modelPicker ? filters.modelId : filters.generationId}
             onSelect={id => onChange(brandPicker ? { ...filters, brandId: id, modelId: null, generationId: null } : modelPicker ? { ...filters, modelId: id, generationId: null } : { ...filters, generationId: id })}
             onClose={closePicker} loading={treeQuery.isLoading} error={treeQuery.isError} retry={() => treeQuery.refetch()}/>

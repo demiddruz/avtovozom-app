@@ -1,14 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Image, Modal, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "./HapticPressable";
 import { Gesture, GestureDetector, GestureHandlerRootView } from "react-native-gesture-handler";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { InterfaceIcon } from "./InterfaceIcon";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import Slider from "@react-native-community/slider";
 import * as ImageManipulator from "expo-image-manipulator";
 import type { ImagePickerAsset } from "expo-image-picker";
 import { colors } from "../theme/colors";
 
 import Animated, { runOnJS, useAnimatedStyle, useSharedValue } from "react-native-reanimated";
+import Svg, { Path as MaskPath } from "react-native-svg";
 import { cropRegion } from "../utils/photoGeometry";
 import { feedback } from "../utils/haptics";
 
@@ -16,7 +18,10 @@ type Position={zoom:number;x:number;y:number};
 type Props={asset:ImagePickerAsset|null;kind:"avatar"|"car";onCancel:()=>void;onSave:(uri:string)=>void};
 export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
   const {width,height}=useWindowDimensions();
-  const frameW=Math.min(width-40,390,kind==="avatar"?height*.38:390);
+  const insets=useSafeAreaInsets();
+  const available=height-insets.top-insets.bottom;
+  const compact=available<500;
+  const frameW=Math.min(width-insets.left-insets.right-48,440,Math.max(100,available-(compact?125:264))*(kind==="avatar"?1:1.6));
   const frameH=kind==="avatar"?frameW:frameW/1.6;
   const initial={zoom:1,x:0,y:0};
   const [position,setPosition]=useState<Position>(initial);
@@ -51,22 +56,70 @@ export function PhotoCropper({asset,kind,onCancel,onSave}:Props){
     }catch{Alert.alert("Не удалось сохранить фото","Попробуйте выбрать фотографию ещё раз.")}
     finally{if(mounted.current)setBusy(false)}
   }
+  const radius = kind==="avatar" ? frameW/2 : 18;
   return <Modal visible={Boolean(asset)} animationType="slide" presentationStyle="fullScreen" onRequestClose={()=>{if(!busy)onCancel()}}>
     <GestureHandlerRootView style={styles.root}><SafeAreaView style={styles.safe}>
-      <View style={styles.header}><Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} hitSlop={10}><Text style={styles.cancel}>Отмена</Text></Pressable><Text style={styles.headerTitle}>{kind==="avatar"?"Фото профиля":"Фото автомобиля"}</Text><View style={{width:40}}/></View>
-      <ScrollView style={{flex:1}} contentContainerStyle={styles.body} bounces={false}><Text style={styles.title}>Выберите область фото</Text><Text style={styles.hint}>Перемещайте фото пальцем, чтобы выбрать нужную область. Приближайте ползунком или двумя пальцами.</Text>
-        <View style={styles.stage}><GestureDetector gesture={Gesture.Simultaneous(pan,pinch)}><View accessible accessibilityLabel={kind==="avatar"?"Круглая область аватара. Можно перемещать и приближать фото":"Область фото автомобиля. Можно перемещать и приближать фото"} style={{width:frameW,height:frameH,overflow:"hidden",borderRadius:kind==="avatar"?frameW/2:16,backgroundColor:colors.border,borderWidth:2,borderColor:colors.accent}}>
-          {asset&&<Animated.Image source={{uri:asset.uri}} onLoad={()=>setImageReady(true)} onError={()=>Alert.alert("Фото недоступно","Откройте снимок в приложении «Фото», дождитесь загрузки из iCloud и выберите снова.")} resizeMode="stretch" style={[{position:"absolute",width:imageW,height:imageH,left:(frameW-imageW)/2,top:(frameH-imageH)/2},imageStyle]}/>}
-          {!imageReady&&<View style={[StyleSheet.absoluteFill,{alignItems:"center",justifyContent:"center"}]}><ActivityIndicator color={colors.accentCta}/><Text style={styles.caption}>Подготавливаем изображение…</Text></View>}
-          <View pointerEvents="none" style={StyleSheet.absoluteFill}>{[1,2].map(n=><React.Fragment key={n}><View style={[styles.gridV,{left:`${n*100/3}%`}]}/><View style={[styles.gridH,{top:`${n*100/3}%`}]}/></React.Fragment>)}</View>
-        </View></GestureDetector></View>
-        <Text style={styles.caption}>{kind==="avatar"?"В круге показан ваш будущий аватар":"В рамке показано будущее фото машины"}</Text>
-        <View style={styles.scaleLabel}><Text style={styles.label}>Масштаб</Text><Text style={styles.cancel}>{Math.round(position.zoom*100)}%</Text></View>
-        <Slider accessibilityLabel="Масштаб фотографии" minimumValue={1} maximumValue={3} value={position.zoom} onValueChange={zoom=>update({x:x.value,y:y.value,zoom})} minimumTrackTintColor={colors.accentHover} maximumTrackTintColor={colors.border} thumbTintColor={colors.accentHover}/>
-        <Pressable accessibilityRole="button" onPress={()=>update(initial)} style={styles.center}><Text style={styles.cancel}>По центру</Text></Pressable>
-      </ScrollView>
-      <View style={styles.footer}><Pressable accessibilityRole="button" disabled={busy||!imageReady} onPress={save} style={[styles.button,busy&&{opacity:.65}]}>{busy?<ActivityIndicator color="white"/>:<Text style={styles.buttonText}>Использовать фото ✓</Text>}</Pressable><Text style={styles.caption}>Исходное фото останется без изменений.</Text></View>
+      <View style={styles.header}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Отменить" disabled={busy} onPress={onCancel} style={styles.control}>
+          <InterfaceIcon name="close" size={22} color="white"/>
+        </Pressable>
+        <Text accessibilityRole="header" style={styles.title}>{kind==="avatar"?"Фото профиля":"Фото автомобиля"}</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Сбросить масштаб и положение" disabled={busy} onPress={()=>update(initial)} style={styles.control}>
+          <InterfaceIcon name="reset" size={22} color="white"/>
+        </Pressable>
+      </View>
+      <GestureDetector gesture={Gesture.Simultaneous(pan,pinch)}>
+        <View style={styles.stage} accessible accessibilityLabel="Передвигайте и увеличивайте фотографию">
+          <View pointerEvents="none" style={{width:frameW,height:frameH}}>
+            {asset && <Animated.Image source={{uri:asset.uri}} onLoad={()=>setImageReady(true)}
+              onError={()=>Alert.alert("Не удалось открыть фото","Дождитесь загрузки из iCloud и выберите снимок ещё раз.")}
+              resizeMode="stretch" style={[{position:"absolute",width:imageW,height:imageH,left:(frameW-imageW)/2,top:(frameH-imageH)/2},imageStyle]}/>}
+            <Svg style={{position:"absolute",left:-width,top:-height}} width={frameW+2*width} height={frameH+2*height}>
+              <MaskPath fill="#081121" fillOpacity={0.72} fillRule="evenodd"
+                d={`M0 0 H${frameW+2*width} V${frameH+2*height} H0 Z M${width+radius} ${height} h${frameW-2*radius} a${radius} ${radius} 0 0 1 ${radius} ${radius} v${frameH-2*radius} a${radius} ${radius} 0 0 1 -${radius} ${radius} h${2*radius-frameW} a${radius} ${radius} 0 0 1 -${radius} -${radius} v${2*radius-frameH} a${radius} ${radius} 0 0 1 ${radius} -${radius} Z`}/>
+            </Svg>
+            <View style={[StyleSheet.absoluteFill,{borderColor:"#ffffffdb",borderWidth:1.5,borderRadius:radius}]}/>
+            {!imageReady && <View style={[StyleSheet.absoluteFill,styles.wait]}>
+              <ActivityIndicator color="white"/><Text style={styles.hint}>Загружаем фото…</Text>
+            </View>}
+          </View>
+        </View>
+      </GestureDetector>
+      <View style={[styles.footer,compact&&styles.compact]}>
+        {!compact && <Text style={styles.hint}>Переместите фото пальцем. Чтобы приблизить, разведите два пальца.</Text>}
+        <View style={styles.slider}>
+          <Pressable accessibilityRole="button" accessibilityLabel="Уменьшить" onPress={()=>update({x:x.value,y:y.value,zoom:zoomValue.value-.25})} style={styles.step}>
+            <InterfaceIcon name="zoom-out" size={21} color="#cbd5e1"/>
+          </Pressable>
+          <Slider style={{flex:1,height:44}} accessibilityLabel="Масштаб фотографии" minimumValue={1} maximumValue={3}
+            value={position.zoom} onValueChange={zoom=>update({x:x.value,y:y.value,zoom})}
+            minimumTrackTintColor={colors.accent} maximumTrackTintColor={colors.borderDark} thumbTintColor="white"/>
+          <Pressable accessibilityRole="button" accessibilityLabel="Увеличить" onPress={()=>update({x:x.value,y:y.value,zoom:zoomValue.value+.25})} style={styles.step}>
+            <InterfaceIcon name="zoom-in" size={23} color="white"/>
+          </Pressable>
+        </View>
+        <Pressable accessibilityRole="button" disabled={busy||!imageReady} onPress={save}
+          style={({pressed})=>[styles.button,compact&&{flex:1},(pressed||busy||!imageReady)&&{opacity:.55}]}>
+          {busy ? <ActivityIndicator color={colors.ink}/> : <>
+            <InterfaceIcon name="check" size={22} color={colors.ink}/><Text style={styles.buttonText}>{compact?"Готово":"Использовать фото"}</Text>
+          </>}
+        </Pressable>
+      </View>
     </SafeAreaView></GestureHandlerRootView>
   </Modal>;
 }
-const styles=StyleSheet.create({root:{flex:1,backgroundColor:"#f5fbff"},safe:{flex:1},header:{height:54,paddingHorizontal:20,backgroundColor:"white",flexDirection:"row",alignItems:"center",justifyContent:"space-between",borderBottomWidth:StyleSheet.hairlineWidth,borderColor:colors.border},headerTitle:{fontFamily:"Manrope_700Bold",fontSize:16,color:colors.ink},cancel:{fontFamily:"Manrope_700Bold",fontSize:13,color:"#0369a1"},body:{flexGrow:1,padding:20},title:{fontFamily:"Manrope_800ExtraBold",fontSize:24,color:colors.ink,letterSpacing:-.7},hint:{fontFamily:"Manrope_400Regular",fontSize:12,lineHeight:19,color:colors.muted,marginTop:8},stage:{flex:1,minHeight:120,alignItems:"center",justifyContent:"center",paddingVertical:14},gridV:{position:"absolute",top:0,bottom:0,width:1,backgroundColor:"#ffffff65"},gridH:{position:"absolute",left:0,right:0,height:1,backgroundColor:"#ffffff65"},caption:{fontFamily:"Manrope_400Regular",fontSize:10,color:colors.muted,textAlign:"center",marginTop:10},scaleLabel:{flexDirection:"row",justifyContent:"space-between",marginTop:18,marginBottom:8},label:{fontFamily:"Manrope_600SemiBold",fontSize:12,color:colors.text},center:{minHeight:44,alignItems:"center",justifyContent:"center",marginTop:8},footer:{padding:20,paddingTop:12,backgroundColor:"white",borderTopWidth:StyleSheet.hairlineWidth,borderColor:colors.border},button:{height:52,borderRadius:12,backgroundColor:"#0369a1",alignItems:"center",justifyContent:"center"},buttonText:{color:"white",fontFamily:"Manrope_700Bold",fontSize:15}});
+const styles=StyleSheet.create({
+  root:{flex:1,backgroundColor:colors.ink}, safe:{flex:1},
+  header:{minHeight:60,paddingHorizontal:18,flexDirection:"row",alignItems:"center",justifyContent:"space-between"},
+  control:{width:44,height:44,borderRadius:22,alignItems:"center",justifyContent:"center",backgroundColor:"#ffffff14"},
+  title:{fontFamily:"Manrope_700Bold",fontSize:17,color:"white",letterSpacing:-.3},
+  hint:{fontFamily:"Manrope_400Regular",fontSize:14,lineHeight:21,color:colors.borderStrong,textAlign:"center",alignSelf:"center",maxWidth:300},
+  stage:{flex:1,alignItems:"center",justifyContent:"center",overflow:"hidden",backgroundColor:"#080f1e"},
+  wait:{alignItems:"center",justifyContent:"center",gap:12},
+  footer:{paddingHorizontal:20,paddingTop:18,paddingBottom:14,gap:14},
+  compact:{flexDirection:"row",alignItems:"center",paddingTop:5,paddingBottom:4},
+  slider:{flexDirection:"row",alignItems:"center",flexGrow:1},
+  step:{height:44,width:42,alignItems:"center",justifyContent:"center"},
+  button:{minHeight:54,borderRadius:18,backgroundColor:colors.accentSoft,flexDirection:"row",alignItems:"center",justifyContent:"center",gap:8},
+  buttonText:{color:colors.ink,fontFamily:"Manrope_700Bold",fontSize:16},
+});

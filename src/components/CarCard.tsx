@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "./InterfaceIcon";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import React, { useRef, useState } from "react";
@@ -105,7 +105,7 @@ export function CarCard({
             style={styles.favBtn}
             hitSlop={8}
           >
-            <FontAwesome name={favorited ? "heart" : "heart-o"} size={18} color={favorited ? colors.danger : "#fff"} />
+            <InterfaceIcon name={favorited ? "favoritesFill" : "favorites"} size={18} color={favorited ? colors.danger : "#fff"} />
           </Pressable>
         ) : null}
       </View>

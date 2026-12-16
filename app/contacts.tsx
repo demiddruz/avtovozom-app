@@ -1,4 +1,4 @@
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../src/components/InterfaceIcon";
 import { router } from "expo-router";
 import React from "react";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -15,7 +15,7 @@ function ContactRow({
   subtitle,
   onPress,
 }: {
-  icon: React.ComponentProps<typeof FontAwesome>["name"];
+  icon: React.ComponentProps<typeof InterfaceIcon>["name"];
   title: string;
   subtitle: string;
   onPress: () => void;
@@ -23,13 +23,13 @@ function ContactRow({
   return (
     <Pressable style={styles.card} onPress={onPress}>
       <View style={styles.iconWrap}>
-        <FontAwesome name={icon} size={18} color={colors.accent} />
+        <InterfaceIcon name={icon} size={21} color={colors.accent} />
       </View>
       <View style={{ flex: 1 }}>
         <Text style={styles.cardTitle}>{title}</Text>
         <Text style={styles.cardSub}>{subtitle}</Text>
       </View>
-      <FontAwesome name="chevron-right" size={12} color={colors.muted} />
+      <InterfaceIcon name="chevron" size={16} color={colors.muted} />
     </Pressable>
   );
 }
@@ -64,19 +64,19 @@ export default function ContactsScreen() {
             onPress={() => Linking.openURL(`mailto:${COMPANY.email}`)}
           />
           <ContactRow
-            icon="send"
+            icon="paper-plane"
             title="Telegram"
             subtitle={COMPANY.telegramHandle}
             onPress={() => Linking.openURL(COMPANY.telegramUrl)}
           />
           <ContactRow
-            icon="comments"
+            icon="chat"
             title="MAX"
             subtitle={COMPANY.maxHandle}
             onPress={() => Linking.openURL(COMPANY.maxUrl)}
           />
           <ContactRow
-            icon="map-marker"
+            icon="pin"
             title="Адрес"
             subtitle={COMPANY.address}
             onPress={() => Linking.openURL(`https://maps.apple.com/?q=${encodeURIComponent(COMPANY.address)}`)}

@@ -1,42 +1,80 @@
 import React from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { Pressable } from "../components/HapticPressable";
 import { InterfaceIcon } from "../components/InterfaceIcon";
 import { colors } from "../theme/colors";
 
 type Props = { onOrder: () => void; onAdd: () => void; onRequests: () => void; onManager: () => void; requestCount?: number };
 
-/** The car is illustrative. Personal vehicles and order status are shown by GarageScreen from the live API. */
+function Action({ own, onPress }: { own?: boolean; onPress: () => void }) {
+  const { width } = useWindowDimensions();
+  const compact = width < 370;
+  const title = own ? "У меня есть машина" : "Заказать автомобиль";
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={own ? "Добавить свою машину в гараж" : "Заказать автомобиль. Открыть каталог"}
+      onPress={onPress} style={({pressed})=>[s.action, pressed && s.pressed]}>
+      <LinearGradient colors={own ? ["#edf7ff", "#e0f2fe"] : ["#0369a1", "#075985"]}
+        start={{x:0,y:0}} end={{x:1,y:1}} style={[s.tile,compact && {gap:6,paddingRight:10}]}>
+        <Image source={own ? require("../../assets/images/garage-keys-photo.png") : require("../../assets/images/garage-order-photo.png")}
+          style={[s.art,compact && {width:73,height:68},own && {transform:[{scale:0.94}]}]} resizeMode="contain"/>
+        <View style={s.body}>
+          <Text style={[s.label,own && {color:colors.ink},compact && {fontSize:14}]}>{title}</Text>
+          <Text style={[s.description,own && {color:"#415972"}]}>{own ? "Добавить в гараж" : "Каталог, расчёт и доставка"}</Text>
+        </View>
+        <View style={[s.arrow,own && {backgroundColor:colors.surface}]}>
+          <InterfaceIcon name={own ? "plus" : "arrow-right"} size={19} color={own ? "#0369a1" : "white"}/>
+        </View>
+      </LinearGradient>
+    </Pressable>
+  );
+}
+
+function Shortcut({title,onPress,count,chat}:{title:string;onPress:()=>void;count?:number;chat?:boolean}) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={({pressed})=>[s.shortcut,pressed&&{opacity:.66}]}>
+    <View style={s.icon}><InterfaceIcon name={chat?"headset":"file"} size={23} color="#0369a1"/></View>
+    <Text style={s.shortcutText}>{title}</Text>
+    {count != null && count > 0 && <Text style={s.count}>{count}</Text>}
+    <InterfaceIcon name="chevron" size={17} color={colors.muted}/>
+  </Pressable>;
+}
+
+/** Only the welcome screen uses illustrative photography. A saved vehicle uses its own photo. */
 export function GarageWelcome({ onOrder, onAdd, onRequests, onManager, requestCount }: Props) {
+  const { width } = useWindowDimensions();
   return <View style={s.wrap}>
-    <View style={s.heading}><Text accessibilityRole="header" style={s.title}>Гараж</Text><Text style={s.subtitle}>Покупка и обслуживание автомобиля</Text></View>
-    <View style={s.stage} accessible accessibilityLabel="Белый автомобиль, иллюстрация гаража">
-      <Image source={require("../../assets/images/garage-hero-studio.png")} style={s.hero} resizeMode="cover"/>
+    <Text accessibilityRole="header" style={s.title}>Гараж</Text>
+    <Text style={s.subtitle}>Покупка и обслуживание автомобиля</Text>
+    <View style={[s.stage,{height:Math.min(300,width*.51)}]}>
+      <Image source={require("../../assets/images/garage-hero-studio.png")} style={s.hero} resizeMode="contain" accessible={false}/>
     </View>
     <View style={s.actions}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Заказать автомобиль. Открыть каталог" onPress={onOrder} style={({ pressed }) => [s.action, pressed && s.pressed]}>
-        <View style={s.carArt}><Image source={require("../../assets/images/garage-order-photo.png")} style={s.smallCar} resizeMode="contain"/></View>
-        <View style={s.actionBody}><Text style={s.primaryTitle}>Заказать автомобиль</Text><Text style={s.primarySub}>Каталог, расчёт и доставка</Text></View><InterfaceIcon name="chevron" size={21} color={colors.surface}/>
-      </Pressable>
-      <Pressable accessibilityRole="button" accessibilityLabel="У меня уже есть машина. Добавить в гараж" onPress={onAdd} style={({ pressed }) => [s.action, s.owned, pressed && s.pressed]}>
-        <View style={s.keyArt}><Image source={require("../../assets/images/garage-keys-photo.png")} style={s.keys} resizeMode="contain"/></View>
-        <View style={s.actionBody}><Text style={s.secondaryTitle}>У меня уже есть машина</Text><Text style={s.secondarySub}>Сервис, запчасти и история</Text></View><InterfaceIcon name="chevron" size={21} color={colors.muted}/>
-      </Pressable>
+      <Action onPress={onOrder}/>
+      <Action onPress={onAdd} own/>
     </View>
     <View style={s.shortcuts}>
-      <Pressable accessibilityRole="button" onPress={onRequests} style={({ pressed }) => [s.shortcut, pressed && s.rowPressed]}><View style={s.shortcutIcon}><InterfaceIcon name="file" size={23}/></View><Text style={s.shortcutText}>Мои заявки</Text>{requestCount != null && requestCount > 0 && <Text style={s.count}>{requestCount}</Text>}<InterfaceIcon name="chevron" size={18} color={colors.muted}/></Pressable>
-      <View style={s.divider}/>
-      <Pressable accessibilityRole="button" onPress={onManager} style={({ pressed }) => [s.shortcut, pressed && s.rowPressed]}><View style={s.shortcutIcon}><InterfaceIcon name="headset" size={23}/></View><Text style={s.shortcutText}>Написать менеджеру</Text><InterfaceIcon name="chevron" size={18} color={colors.muted}/></Pressable>
+      <Shortcut title="Мои заявки" count={requestCount} onPress={onRequests}/>
+      <View style={s.rule}/>
+      <Shortcut title="Написать менеджеру" chat onPress={onManager}/>
     </View>
   </View>;
 }
-
 const s = StyleSheet.create({
-  wrap: { gap: 14 }, heading: { gap: 6 }, title: { fontFamily: "Manrope_800ExtraBold", fontSize: 34, lineHeight: 42, letterSpacing: -1.3, color: colors.ink }, subtitle: { fontFamily: "Manrope_400Regular", fontSize: 14, lineHeight: 21, color: colors.muted },
-  stage: { height: 210, marginHorizontal: -20, alignItems: "center", justifyContent: "center" }, hero: { width: "100%", height: "100%" }, platform: { position: "absolute", left: "8%", right: "8%", bottom: 19, height: 22, borderRadius: 100, backgroundColor: colors.bg, opacity: .45 },
-  actions: { gap: 12 }, action: { minHeight: 94, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, paddingLeft: 8, paddingRight: 16, borderRadius: 23, backgroundColor: colors.accentCta, overflow: "hidden" }, owned: { backgroundColor: colors.bg, borderWidth: 1, borderColor: colors.border },
-  actionBody: { flex: 1, gap: 5 }, primaryTitle: { fontFamily: "Manrope_700Bold", fontSize: 16, lineHeight: 22, color: colors.surface }, primarySub: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 18, color: colors.surface }, secondaryTitle: { fontFamily: "Manrope_700Bold", fontSize: 15, lineHeight: 21, color: colors.ink }, secondarySub: { fontFamily: "Manrope_400Regular", fontSize: 12, lineHeight: 18, color: colors.muted },
-  carArt: { width: 90, height: 76, justifyContent: "flex-end" }, smallCar: { width: 98, height: 76, marginLeft: -5 }, pin: { position: "absolute", top: 0, right: 15 }, keyArt: { width: 90, height: 76, alignItems: "center", justifyContent: "center" }, keys: { width: 100, height: 86 },
-  shortcuts: { backgroundColor: colors.surface, borderRadius: 0, borderWidth: 0, borderColor: colors.border, paddingHorizontal: 0, overflow: "hidden" }, shortcut: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, minHeight: 60 }, shortcutIcon: { width: 34, height: 40, backgroundColor: "transparent", borderRadius: 0, alignItems: "center", justifyContent: "center" }, shortcutText: { flex: 1, fontFamily: "Manrope_700Bold", fontSize: 14, lineHeight: 21, color: colors.ink }, divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: 0 }, count: { fontFamily: "Manrope_700Bold", fontSize: 12, color: colors.accentCta, backgroundColor: colors.accentSoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
-  pressed: { opacity: .84, transform: [{ scale: .985 }] }, rowPressed: { opacity: .6 },
+  wrap:{paddingBottom:6}, title:{fontFamily:"Manrope_800ExtraBold",fontSize:37,letterSpacing:-1.6,color:colors.ink},
+  subtitle:{fontFamily:"Manrope_400Regular",fontSize:15,lineHeight:22,color:colors.muted,marginTop:3},
+  stage:{marginHorizontal:-20,marginTop:3,alignItems:"center",justifyContent:"center"},
+  hero:{width:"100%",height:"100%"},
+  actions:{gap:11,marginHorizontal:-4},action:{borderRadius:24,overflow:"hidden"},
+  tile:{minHeight:98,paddingVertical:6,flexDirection:"row",alignItems:"center",paddingLeft:6,paddingRight:14,gap:10},
+  body:{flex:1,gap:4},art:{width:94,height:84},
+  label:{fontFamily:"Manrope_800ExtraBold",fontSize:16,lineHeight:22,letterSpacing:-.4,color:"white"},
+  description:{fontFamily:"Manrope_400Regular",fontSize:13,lineHeight:18,color:colors.accentSoft},
+  arrow:{height:32,width:32,borderRadius:16,alignItems:"center",justifyContent:"center",backgroundColor:"#ffffff28"},
+  shortcuts:{marginTop:14,marginHorizontal:-4,borderRadius:23,borderWidth:StyleSheet.hairlineWidth,borderColor:colors.border,paddingHorizontal:13},
+  shortcut:{flexDirection:"row",alignItems:"center",gap:12,minHeight:64,paddingVertical:9},
+  icon:{width:38,height:38,borderRadius:13,alignItems:"center",justifyContent:"center",backgroundColor:"#f0f9ff"},
+  shortcutText:{flex:1,fontFamily:"Manrope_700Bold",fontSize:15,lineHeight:21,letterSpacing:-.2,color:colors.ink},
+  rule:{height:StyleSheet.hairlineWidth,backgroundColor:colors.border,marginLeft:50},
+  count:{fontFamily:"Manrope_700Bold",fontSize:13,color:"#0369a1",backgroundColor:colors.accentSoft,paddingHorizontal:9,paddingVertical:4,borderRadius:14},
+  pressed:{opacity:.87,transform:[{scale:.986}]},
 });

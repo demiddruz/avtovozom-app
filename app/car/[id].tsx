@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../src/components/InterfaceIcon";
 import { Image } from "expo-image";
 import { useLocalSearchParams, router, Stack } from "expo-router";
 import React, { useMemo, useRef, useState } from "react";
@@ -200,14 +200,14 @@ export default function CarDetailScreen() {
           ) : null}
           <View style={[styles.heroBar, { paddingTop: spacing.sm }]}>
             <Pressable style={styles.iconBtn} onPress={() => router.back()} hitSlop={6}>
-              <FontAwesome name="chevron-left" size={16} color="#fff" style={styles.backIcon} />
+              <InterfaceIcon name="back" size={16} color="#fff" />
             </Pressable>
             <View style={styles.heroActions}>
               <Pressable style={styles.iconBtn} onPress={toggleFavorite}>
-                <FontAwesome name={favorited ? "heart" : "heart-o"} size={18} color={favorited ? colors.danger : "#fff"} />
+                <InterfaceIcon name={favorited ? "favoritesFill" : "favorites"} size={18} color={favorited ? colors.danger : "#fff"} />
               </Pressable>
               <Pressable style={styles.iconBtn} onPress={share}>
-                <FontAwesome name="share" size={18} color="#fff" />
+                <InterfaceIcon name="share" size={18} color="#fff" />
               </Pressable>
             </View>
           </View>
@@ -333,7 +333,7 @@ export default function CarDetailScreen() {
                 <Text style={styles.dealerLabel}>Дилер</Text>
                 <Text style={styles.dealerName}>Профиль продавца</Text>
               </View>
-              <FontAwesome name="chevron-right" size={14} color={colors.muted} />
+              <InterfaceIcon name="chevron" size={14} color={colors.muted} />
             </Pressable>
           ) : null}
 
@@ -431,8 +431,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  // FontAwesome chevron-left glyph sits optically left of center in its box.
-  backIcon: { transform: [{ translateX: 1.5 }] },
   body: { padding: spacing.lg, gap: spacing.md },
   priceRow: {
     flexDirection: "row",

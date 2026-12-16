@@ -17,7 +17,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     appleTeamId: "RQ8WGC785X",
     supportsTablet: true,
-    buildNumber: "3",
+    buildNumber: "4",
     bundleIdentifier: "com.avtovozom.app",
     entitlements: { "aps-environment": process.env.AVTOVOZOM_APNS_MODE === "development" ? "development" : "production" },
     associatedDomains: ["applinks:avtovozom.com"],
@@ -54,17 +54,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   plugins: [
     "./plugins/withXcodeFmtCompat",
+    "./plugins/withDriveFeedback",
     ["expo-splash-screen", { backgroundColor: "#f1f5f9" }],
     "expo-router",
     "expo-asset",
-    [
-      "expo-font",
-      {
-        fonts: [
-          "./node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.ttf",
-        ],
-      },
-    ],
+    "expo-font",
     "expo-secure-store",
     [
       "expo-notifications",

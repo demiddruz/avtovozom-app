@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { InterfaceIcon } from "../../src/components/InterfaceIcon";
 import { useLocalSearchParams } from "expo-router";
 import React, { useMemo, useState } from "react";
 import { ActivityIndicator,
@@ -67,7 +67,7 @@ export default function BlogIndexScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <View style={styles.searchRow}>
-              <FontAwesome name="search" size={14} color={colors.muted} />
+              <InterfaceIcon name="search" size={18} color={colors.muted} />
               <TextInput
                 style={styles.searchInput}
                 placeholder="Поиск по блогу"
@@ -84,7 +84,7 @@ export default function BlogIndexScreen() {
                     setQ("");
                   }}
                 >
-                  <FontAwesome name="times-circle" size={16} color={colors.muted} />
+                  <InterfaceIcon name="times-circle" size={16} color={colors.muted} />
                 </Pressable>
               ) : null}
             </View>
