@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AppState, AppStateStatus } from "react-native";
 
 import { api } from "../api/client";
+import { disconnectPush } from "../notifications/registration";
 import type { Me } from "../api/types";
 import { authenticateBiometric, canUseBiometric } from "./biometric";
 import {
@@ -62,10 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setBiometricEnabledState(await isBiometricEnabled());
       try {
         await refreshMe();
+        await checkLock();
       } finally {
         setLoading(false);
       }
-      await checkLock();
     })();
   }, [checkLock, refreshMe]);
 
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshMe, queryClient]);
 
   const logout = useCallback(async () => {
+    if (me) await disconnectPush(me.id);
     const refresh = await clearTokens();
     queryClient.clear();
     if (refresh) {
@@ -101,7 +103,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setMe(null);
     setLocked(false);
-  }, [queryClient]);
+  }, [queryClient, me]);
 
   const unlock = useCallback(async () => {
     const ok = await authenticateBiometric("Войдите в профиль и сообщения");

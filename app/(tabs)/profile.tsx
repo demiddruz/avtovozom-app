@@ -9,11 +9,12 @@ import {garageApi} from "../../src/api/garage";
 import {PhotoCropper} from "../../src/components/PhotoCropper";
 import {PrivateImage} from "../../src/components/PrivateImage";
 import {initials,selectPhoto} from "../../src/garage/shared";
-import { ActivityIndicator, Image, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Linking, ScrollView, StyleSheet, Switch, Text, View } from "react-native";
 import { Pressable } from "../../src/components/HapticPressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { api } from "../../src/api/client";
 import { useAuth } from "../../src/auth/AuthContext";
+import { retryPushRegistration, usePushStatus } from "../../src/notifications/registration";
 import { Button, ErrorText, Input, Screen } from "../../src/components/ui";
 import { colors, radius, spacing } from "../../src/theme/colors";
 import { go } from "../../src/utils/nav";
@@ -44,6 +45,27 @@ function NavRow({
       <InterfaceIcon name="chevron" size={16} color={colors.muted} />
     </Pressable>
   );
+}
+
+function NotificationRow() {
+  const status = usePushStatus();
+  const subtitle = {
+    checking: "Проверяем подключение…",
+    registered: "Подключены · сообщения и расчёты",
+    disabled: "Выключены · открыть настройки",
+    unsupported: "Доступны на телефоне",
+    unconfigured: "Недоступны в этой сборке",
+    error: "Не удалось подключить · повторить",
+  }[status];
+  function onPress() {
+    if (status === "error") return retryPushRegistration();
+    if (status === "registered" || status === "disabled") {
+      void Linking.openSettings().catch(() => Alert.alert("Откройте настройки уведомлений на телефоне"));
+      return;
+    }
+    Alert.alert("Уведомления", subtitle);
+  }
+  return <NavRow icon="bell" title="Уведомления" subtitle={subtitle} onPress={onPress} />;
 }
 
 export default function ProfileScreen() {
@@ -186,6 +208,7 @@ export default function ProfileScreen() {
             onPress={() => go("/blog/posts")}
           />
           <NavRow icon="user" title="Мои данные" subtitle="Имя и телефон" onPress={() => setSection("data")} />
+          <NotificationRow />
           <NavRow icon="lock" title="Безопасность" subtitle="Пароль и биометрия" onPress={() => setSection("security")} />
           <NavRow icon="calculator" title="Калькулятор" onPress={() => router.push("/customs-calculator")} />
           <NavRow icon="question-circle" title="FAQ" onPress={() => router.push("/faq")} />

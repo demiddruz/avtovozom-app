@@ -1,5 +1,21 @@
 import { ExpoConfig, ConfigContext } from "expo/config";
 
+function pushProjectId(config: Partial<ExpoConfig>) {
+  if (process.env.EAS_PROJECT_ID?.trim() && process.env.EXPO_PUBLIC_EAS_PROJECT_ID?.trim()
+      && process.env.EAS_PROJECT_ID.trim() !== process.env.EXPO_PUBLIC_EAS_PROJECT_ID.trim()) {
+    throw new Error("Conflicting Avtovozom Expo project IDs.");
+  }
+  const id = [process.env.EAS_PROJECT_ID, process.env.EXPO_PUBLIC_EAS_PROJECT_ID, config.extra?.eas?.projectId]
+    .find((value) => typeof value === "string" && value.trim())?.trim();
+  if (id && !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) {
+    throw new Error("EAS_PROJECT_ID must be the Avtovozom Expo project UUID.");
+  }
+  if (!id && process.env.AVTOVOZOM_REQUIRE_PUSH === "1") {
+    throw new Error("Missing EAS_PROJECT_ID for the Avtovozom push build.");
+  }
+  return id;
+}
+
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: "Avtovozom",
@@ -75,6 +91,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: { typedRoutes: true },
   extra: {
     apiUrl: process.env.EXPO_PUBLIC_API_URL ?? "https://api.avtovozom.com",
-    eas: { projectId: process.env.EAS_PROJECT_ID ?? "" },
+    eas: { projectId: pushProjectId(config) },
   },
 });

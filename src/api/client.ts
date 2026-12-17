@@ -34,11 +34,12 @@ type FetchOptions = {
   formData?: FormData;
   skipAuth?: boolean;
   retried?: boolean;
+  timeoutMs?: number;
 };
 
-async function fetchWithTimeout(url: string, options: RequestInit): Promise<Response> {
+async function fetchWithTimeout(url: string, options: RequestInit, timeoutMs?: number): Promise<Response> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), options.body instanceof FormData ? 90_000 : 30_000);
+  const timer = setTimeout(() => controller.abort(), timeoutMs ?? (options.body instanceof FormData ? 90_000 : 30_000));
   try { return await fetch(url, { ...options, signal: controller.signal }); }
   catch (error) { if (controller.signal.aborted) throw new Error("Сервер долго не отвечает. Проверьте соединение и результат действия перед повтором."); if (error instanceof TypeError) throw new Error("Не удалось связаться с сервером. Проверьте интернет и попробуйте ещё раз."); throw error; }
   finally { clearTimeout(timer); }
@@ -88,7 +89,7 @@ export async function apiFetch<T>(path: string, opts: FetchOptions = {}): Promis
     method: opts.method ?? (opts.body || opts.formData ? "POST" : "GET"),
     headers,
     body: opts.formData ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
-  });
+  }, opts.timeoutMs);
 
   if (res.status === 401 && !opts.skipAuth && !opts.retried) {
     try {
@@ -230,13 +231,17 @@ export const api = {
   getDealerProfile: (userId: number) =>
     apiFetch<DealerPublicProfile>(`/public/dealers/${userId}`, { skipAuth: true }),
 
-  registerPushDevice: (platform: string, push_token: string) =>
+  // Bind device writes to the original session, even if the user logs out in flight.
+  registerPushDevice: (platform: string, push_token: string, token: string) =>
     apiFetch<{ ok: boolean }>("/devices/register", {
+      token, retried: true, timeoutMs: 6000,
       body: { platform, push_token, device_name: Device.modelName ?? "Avtovozom App" },
     }),
 
-  unregisterPushDevice: (push_token: string) =>
-    apiFetch<{ ok: boolean }>(`/devices/${encodeURIComponent(push_token)}`, { method: "DELETE" }),
+  unregisterPushDevice: (push_token: string, token: string) =>
+    apiFetch<{ ok: boolean }>(`/devices/${encodeURIComponent(push_token)}`, {
+      method: "DELETE", token, retried: true, timeoutMs: 2500,
+    }),
 
   getBlogSections: () => apiFetch<BlogSection[]>("/blog/sections", { skipAuth: true }),
 

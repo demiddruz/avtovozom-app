@@ -4,6 +4,7 @@ import * as Notifications from "expo-notifications";
 
 import { api } from "../api/client";
 import { useAuth } from "../auth/AuthContext";
+import { usePushStatus } from "../notifications/registration";
 import { getGuestChatToken } from "../guestChat";
 
 function guestUnreadFromMessages(
@@ -17,7 +18,8 @@ function guestUnreadFromMessages(
 }
 
 export function useUnreadChats(): number {
-  const { isAuthenticated, locked } = useAuth();
+  const { isAuthenticated, locked, me } = useAuth();
+  const pushStatus = usePushStatus();
   const prevUnread = useRef<number | null>(null);
   const primed = useRef(false);
 
@@ -55,14 +57,16 @@ export function useUnreadChats(): number {
     : (guestQuery.data?.unread ?? 0);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || locked) return;
     // Первая успешная загрузка — только запоминаем базу, без локального пуша.
     if (!primed.current) {
       primed.current = true;
       prevUnread.current = unread;
       return;
     }
-    if (prevUnread.current !== null && unread > prevUnread.current) {
+    // A registered device already receives the server notification for this chat.
+    if ((!isAuthenticated || pushStatus === "unconfigured" || pushStatus === "unsupported")
+      && prevUnread.current !== null && unread > prevUnread.current) {
       Notifications.scheduleNotificationAsync({
         content: {
           title: "Новое сообщение",
@@ -73,13 +77,13 @@ export function useUnreadChats(): number {
       }).catch(() => null);
     }
     prevUnread.current = unread;
-  }, [ready, unread]);
+  }, [ready, unread, locked, isAuthenticated, pushStatus]);
 
   // Сброс базы при смене auth-режима (гость ↔ логин).
   useEffect(() => {
     primed.current = false;
     prevUnread.current = null;
-  }, [isAuthenticated]);
+  }, [me?.id]);
 
   return unread;
 }
